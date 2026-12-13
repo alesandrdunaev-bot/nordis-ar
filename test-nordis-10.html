@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Nordis AR v0.10</title>
+<style>html,body{width:100%;height:100%;margin:0!important;overflow:hidden;background:#102333;font:16px Arial,sans-serif;position:fixed;inset:0}*{box-sizing:border-box}#panel{position:fixed;z-index:10000;top:12px;left:12px;right:12px;width:auto;max-width:calc(100vw - 24px);background:#102333e8;color:#b7f3ff;border:1px solid #48cbe9;border-radius:12px;padding:12px;white-space:pre-line;pointer-events:none}#toggle{position:fixed;bottom:15px;left:15px;z-index:10001;padding:10px;background:#102333;color:white;border:1px solid #48cbe9;border-radius:8px}#detail{font-size:13px;color:#fff}#cameraFrame{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:none}#cameraFrame video,#cameraFrame canvas{position:absolute!important;inset:0!important;margin:0!important;width:100%!important;height:100%!important;object-fit:contain!important}#cameraFrame video{z-index:0!important}#cameraFrame canvas{z-index:1!important}a-scene canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important}</style></head>
+<body><button id="toggle">Проверить центр</button><div id="panel">NORDIS AR · v0.10<div id="status">Страница открыта. Загрузка библиотек…</div><div id="detail"></div></div>
+<script>
+const statusEl=document.getElementById('status'),detail=document.getElementById('detail');
+function status(s){statusEl.textContent=s}
+function log(s){detail.textContent=s}
+window.addEventListener('error',e=>{if(e.message)log(e.message)});
+window.addEventListener('unhandledrejection',e=>log(String(e.reason)));
+function script(url){return new Promise((resolve,reject)=>{const s=document.createElement('script');let done=false;const finish=(ok)=>{if(done)return;done=true;clearTimeout(timer);if(!ok)s.remove();ok?resolve():reject(new Error(url))};const timer=setTimeout(()=>finish(false),18000);s.onload=()=>finish(true);s.onerror=()=>finish(false);s.src=url;document.head.appendChild(s)})}
+async function library(name,urls,check){for(const url of urls){status('Загрузка '+name+'…');log(url);try{await script(url);if(check())return}catch(e){}}throw Error('Не удалось загрузить '+name)}
+async function start(){
+try{
+if(!navigator.mediaDevices?.getUserMedia)throw Error('Камера недоступна: откройте сайт по HTTPS в обычном браузере');
+await library('A-Frame 1.6.0',['https://cdn.jsdelivr.net/gh/aframevr/aframe@1.6.0/dist/aframe-master.min.js','https://unpkg.com/aframe@1.6.0/dist/aframe-master.min.js'],()=>!!window.AFRAME);
+await library('AR.js 3.4.7',['https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js','https://raw.githack.com/AR-js-org/AR.js/3.4.7/aframe/build/aframe-ar.js'],()=>!!AFRAME.components.arjs||!!AFRAME.systems.arjs);
+status('Библиотеки загружены. Запуск камеры…');log('');
+let found=false,loaded=false;
+const scene=document.createElement('a-scene');
+scene.setAttribute('embedded','');scene.setAttribute('vr-mode-ui','enabled: false');scene.setAttribute('xr-mode-ui','enabled: false');scene.setAttribute('loading-screen','enabled: false');scene.setAttribute('arjs','sourceType: webcam; sourceWidth: 1280; sourceHeight: 720; canvasWidth: '+(innerHeight>innerWidth?720:1280)+'; canvasHeight: '+(innerHeight>innerWidth?1280:720)+'; displayWidth: 1280; displayHeight: 720; debugUIEnabled: false; cameraParametersUrl: https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/data/data/camera_para.dat;');
+scene.innerHTML='<a-light type="ambient" color="#ffffff" intensity="1.8"></a-light><a-light type="directional" color="#ffffff" intensity="2.5" position="1 3 2"></a-light><a-light type="directional" color="#d7edff" intensity="1.4" position="-2 2 -1"></a-light><a-light type="directional" color="#ffffff" intensity="0.9" position="0 1 -3"></a-light><a-marker id="marker" type="pattern" preset="custom" url="assets/patt.hiro" emitevents="true" smooth="true" smoothCount="5" smoothTolerance="0.01" smoothThreshold="2"><a-entity id="outline" visible="false" position="0 0.003 0"><a-box position="0 0 -0.5" width="1" height="0.006" depth="0.025" material="shader: flat; color: #00ff66"></a-box><a-box position="0 0 0.5" width="1" height="0.006" depth="0.025" material="shader: flat; color: #00ff66"></a-box><a-box position="-0.5 0 0" width="0.025" height="0.006" depth="1" material="shader: flat; color: #00ff66"></a-box><a-box position="0.5 0 0" width="0.025" height="0.006" depth="1" material="shader: flat; color: #00ff66"></a-box><a-box width="0.22" height="0.008" depth="0.025" material="shader: flat; color: #ff3355"></a-box><a-box width="0.025" height="0.008" depth="0.22" material="shader: flat; color: #ff3355"></a-box></a-entity><a-entity id="nordis" visible="false" gltf-model="url(assets/asset.glb)" scale="3.648 3.648 3.648"></a-entity></a-marker><a-entity camera look-controls="enabled: false" wasd-controls="enabled: false"></a-entity>';
+const marker=scene.querySelector('#marker'),model=scene.querySelector('#nordis');
+function state(){status(found?(loaded?'HIRO найден · центрирование':'Маркер найден. Загрузка модели…'):'HIRO не найден — приблизьте метку к камере');}
+marker.addEventListener('markerFound',()=>{found=true;state()});marker.addEventListener('markerLost',()=>{found=false;state()});
+model.addEventListener('model-loaded',()=>{
+ const T=AFRAME.THREE, root=model.object3D, mesh=model.getObject3D('mesh');
+ root.updateWorldMatrix(true,true);
+ const inverse=new T.Matrix4().copy(root.matrixWorld).invert(), bounds=new T.Box3();
+ mesh.traverse(obj=>{
+  if(!obj.isMesh||!obj.geometry)return;
+  obj.geometry.computeBoundingBox();
+  const relative=new T.Matrix4().multiplyMatrices(inverse,obj.matrixWorld);
+  bounds.union(obj.geometry.boundingBox.clone().applyMatrix4(relative));
+ });
+ if(!bounds.isEmpty()){
+  const center=bounds.getCenter(new T.Vector3()), s=3.648;
+  model.setAttribute('position',{x:-center.x*s,y:-bounds.min.y*s,z:-center.z*s});
+ }
+ model.setAttribute('visible',true);loaded=true;log('Основание центрировано');if(found)state();
+});
+model.addEventListener('model-error',()=>{log('Ошибка загрузки assets/asset.glb')});
+window.addEventListener('camera-init',()=>state());window.addEventListener('arjs-video-loaded',()=>state());window.addEventListener('camera-error',e=>{status('Ошибка камеры');log(String(e.detail?.error||e.detail||'Проверьте разрешения браузера'))});
+document.body.appendChild(scene);
+let diagnostic=false;document.getElementById('toggle').onclick=()=>{diagnostic=!diagnostic;scene.querySelector('#outline').setAttribute('visible',diagnostic);model.setAttribute('visible',!diagnostic&&loaded);document.getElementById('toggle').textContent=diagnostic?'Показать Нордиса':'Проверить центр';};
+// Place video and overlay inside a single aspect-correct viewport.
+const frame=document.createElement('div');frame.id='cameraFrame';document.body.appendChild(frame);
+let configuredTrack=null;
+function fit(){
+ const v=document.querySelector('#arjs-video')||document.querySelector('video'), canvas=scene.canvas;
+ if(!v||!canvas||!v.videoWidth||!v.videoHeight)return;
+ const ratio=v.videoWidth/v.videoHeight,W=document.documentElement.clientWidth,H=document.documentElement.clientHeight;
+ const w=Math.min(W,H*ratio),h=w/ratio;
+ frame.style.setProperty('inset','auto','important');
+ frame.style.left=(W-w)/2+'px';frame.style.top=(H-h)/2+'px';frame.style.width=w+'px';frame.style.height=h+'px';
+ if(v.parentNode!==frame)frame.appendChild(v);
+ scene.style.cssText='position:fixed!important;left:'+((W-w)/2)+'px!important;top:'+((H-h)/2)+'px!important;width:'+w+'px!important;height:'+h+'px!important;margin:0!important;z-index:1!important;';
+ for(const el of [v,canvas]){
+ for(const prop of ['position','top','left','right','bottom','width','height','margin','margin-top','margin-left','transform'])el.style.removeProperty(prop);
+ }
+ const track=v.srcObject?.getVideoTracks?.()[0];
+ if(track&&track!==configuredTrack){
+ configuredTrack=track;
+ const cap=track.getCapabilities?.()||{}, constraints={};
+ if(cap.zoom&&cap.zoom.min<=1&&cap.zoom.max>=1)constraints.zoom=1;
+ if(cap.focusMode?.includes('continuous'))constraints.focusMode='continuous';
+ if(Object.keys(constraints).length)track.applyConstraints({advanced:[constraints]}).catch(()=>{});
+ }
+ log('Масштаб ×3 · '+v.videoWidth+'×'+v.videoHeight+(track?.getSettings?.().zoom!=null?' · zoom '+track.getSettings().zoom:''));
+}
+setInterval(fit,250);window.addEventListener('resize',fit);
+
+setTimeout(()=>{const v=document.querySelector('video');if(v&&v.readyState>=2)state();else if(!found&&statusEl.textContent.includes('Запуск камеры'))log('Камера пока не запущена. Проверьте разрешения и загрузку AR.js.');},15000);
+}catch(e){status('Ошибка запуска');log(e.message)}
+}start();
+</script></body></html>
