@@ -1,4 +1,4 @@
-name: Test Nordis 1.5.6 on mobile
+name: Check public Nordis 1.5.6
 on:
   push:
     branches: [test/nordis-mobile-v154]
@@ -13,5 +13,20 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          npm install --no-save playwright@1.56.1
-          node resources.cjs
+          python - <<'PY'
+          from urllib.request import urlopen
+          from pathlib import Path
+          import time,json
+          for name in ['play.html','assets/sounds/celebrate.mp3','assets/sounds/blast.mp3']:
+              for i in range(34):
+                  try:
+                      with urlopen('https://alesandrdunaev-bot.github.io/nordis-ar/'+name+'?v=156',timeout=12) as res:
+                          if res.read()==Path(name).read_bytes(): break
+                  except OSError: pass
+                  time.sleep(6)
+              else: raise RuntimeError(name)
+              print(name, "matches verified copy")
+          with urlopen("https://bwbeuhkhdgjrpjijtiuo.supabase.co/functions/v1/nordis-game-v12",timeout=10) as res:
+              assert json.load(res)["ok"]
+          print("API OK")
+          PY
