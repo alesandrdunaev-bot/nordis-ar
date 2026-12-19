@@ -1,3 +1,7 @@
-# Original art pack v15
+# Тайны Антарктиды · графика поля A3
 
-Upload all files from the extracted `art-v15/` folder in Nordis_art_v15.zip directly into this directory. The `board.json` manifest must be beside the images and GLB files. The app will automatically load the original art once this directory is complete. Until then it can import the original ZIP on each device via the Graphics and 3D models menu.
+Файлы из Nordis_art_v15.zip хранятся здесь без перекодирования. Для седьмого места обмена добавлен исходный nordis_avatar_silver.png под именем exchange.png. Вне архива находятся ледяной фон assets/ice.png и калибровка AR.js 3.4.7 assets/camera_para.dat (AR-js-org/AR.js, data/data/camera_para.dat).
+
+Печатный QR на Nordis_board_A3_v15_snow.pdf открывает play.html. Сетевое приглашение добавляет ?room=КОД. Для AR служит центральная метка Hiro. Архив на телефоне устанавливать не нужно.
+
+Порядок ресурсов в board.json и приложении одинаковый. Эйрит, артефакты, знания, механизмы, топливо. Центральный гекс 32 использует assets/asset.glb. У Джессики сохранены клипы Idle и Walk.
