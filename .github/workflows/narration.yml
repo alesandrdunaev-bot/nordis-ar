@@ -2,7 +2,10 @@ name: Build Nordis Russian narration
 on:
   push:
     branches: [build/guide-voices-v154]
-    paths: [lines.json, synth.py, .github/workflows/narration.yml]
+    paths:
+      - lines.json
+      - synth.py
+      - .github/workflows/narration.yml
 permissions:
   contents: read
 jobs:
@@ -19,7 +22,8 @@ jobs:
       - run: |
           command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
           pip install piper-tts==1.9.2 lameenc==1.8.1
-          python -m piper_tts.download_voices ru_RU-dmitri-medium ru_RU-denis-medium
+          python -m piper_tts.download_voices ru_RU-dmitri-medium
+          python -m piper_tts.download_voices ru_RU-denis-medium
           python synth.py
           for f in assets/voices/*.mp3; do ffmpeg -v error -xerror -i "$f" -f null -; done
       - uses: actions/upload-artifact@v4
