@@ -1,0 +1,45 @@
+name: Build Nordis Russian narration
+on:
+  push:
+    branches: [build/guide-voices-v154]
+    paths: [lines.json, synth.py, .github/workflows/narration.yml]
+permissions:
+  contents: read
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          pip install piper-tts==1.9.2 lameenc==1.8.1
+          python -m piper_tts.download_voices ru_RU-dmitri-medium ru_RU-denis-medium
+          python synth.py
+          for f in assets/voices/*.mp3; do ffmpeg -v error -xerror -i "$f" -f null -; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: narration
+          path: assets/voices
+  save:
+    needs: voices
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: narration
+          path: assets/voices
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- assets/voices/*.mp3 assets/voices/clips.json
+          git commit -m 'Build two guide voices and 300 quiz prompts'
+          git push origin HEAD:refs/heads/build/guide-voices-v154
