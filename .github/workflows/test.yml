@@ -1,4 +1,4 @@
-name: Verify public Nordis v1.5.5
+name: Test Nordis 1.5.6 on mobile
 on:
   push:
     branches: [test/nordis-mobile-v154]
@@ -13,19 +13,5 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          python - <<'PY'
-          from urllib.request import urlopen
-          from pathlib import Path
-          import time,json
-          for i in range(34):
-              try:
-                  with urlopen('https://alesandrdunaev-bot.github.io/nordis-ar/play.html?v=155',timeout=12) as res:
-                      if res.read()==Path('play.html').read_bytes(): break
-              except OSError: pass
-              time.sleep(6)
-          else: raise RuntimeError("waiting for v1.5.5")
-          print("Published page matched the tested copy")
-          with urlopen("https://bwbeuhkhdgjrpjijtiuo.supabase.co/functions/v1/nordis-game-v12",timeout=10) as res:
-              assert json.load(res)["ok"]
-          print("Health check OK")
-          PY
+          npm install --no-save playwright@1.56.1
+          node resources.cjs

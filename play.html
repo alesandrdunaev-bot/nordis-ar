@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Тайны Антарктиды · AR v1.5.5</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Тайны Антарктиды · AR v1.5.6</title>
 <style>html,body{width:100%;height:100%;margin:0!important;overflow:hidden;background:#102333;font:16px Arial,sans-serif;position:fixed;inset:0}*{box-sizing:border-box}#panel{position:fixed;z-index:10000;top:12px;left:12px;right:12px;width:auto;max-width:calc(100vw - 24px);background:#102333e8;color:#b7f3ff;border:1px solid #48cbe9;border-radius:12px;padding:12px;white-space:pre-line;pointer-events:none}#toggle{position:fixed;bottom:15px;left:15px;z-index:10001;padding:10px;background:#102333;color:white;border:1px solid #48cbe9;border-radius:8px}#detail{font-size:13px;color:#fff}#cameraFrame{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:none}#cameraFrame video,#cameraFrame canvas{position:absolute!important;inset:0!important;margin:0!important;width:100%!important;height:100%!important;object-fit:contain!important}#cameraFrame video{z-index:0!important}#cameraFrame canvas{z-index:1!important}a-scene canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important}</style><style>#panel{top:4px;padding:5px 10px;font-size:11px;width:max-content;max-width:95%;right:auto}#detail{display:none}#game{position:fixed;z-index:10002;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));background:#0b1c2af2;border:1px solid #68b7cb;border-radius:16px;padding:10px;color:#e8f7ff;display:grid;gap:6px;max-height:58dvh;font-size:13px}#game button,#game select,#game input,#modal button,#modal select,#modal input{font:inherit;color:#e8f7ff;background:#213e53;border:1px solid #4d849c;border-radius:8px;padding:8px;min-width:0}#game button:disabled,#modal button:disabled{opacity:.35}#game .primary,#modal .primary{background:#087f93;font-weight:bold}#game .line{display:flex;gap:5px;align-items:center}#game .line>*{flex:1}#inv{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center}#inv span{background:#172f42;padding:4px 1px;border-radius:6px}#modal{position:fixed;inset:0;z-index:10003;background:#07131cda;display:flex;align-items:center;justify-content:center;padding:10px;color:#e8f7ff}#modal[hidden]{display:none}#sheet{background:#132b3c;border:1px solid #69b4c9;border-radius:16px;padding:12px;width:min(100%,520px);display:grid;gap:7px;max-height:98dvh;overflow:hidden;font-size:14px}#sheet h3,#sheet p{margin:0}#map{display:block;width:100%;height:auto;max-height:43dvh;touch-action:manipulation}#sheet .choices{display:grid;gap:6px}#sheet .line{display:flex;gap:5px;flex-wrap:wrap}#sheet .line>*{flex:1}#msg{min-height:1em;font-size:12px;color:#a8e8f3}#game select{padding:5px} @media(max-height:500px){#game{left:auto;width:45%;max-height:95dvh;padding:5px;gap:3px}#game button{padding:4px}#sheet{max-width:90vw;font-size:11px;gap:3px;padding:6px}#sheet button{padding:4px}#map{max-height:50dvh}}</style><style>.brand{font-family:Georgia,serif;letter-spacing:.17em;font-weight:bold;font-size:18px;color:#ddfaff}.brand small{font:10px Arial;letter-spacing:.12em;color:#95c5d9}.guide{display:flex;gap:7px;align-items:center;background:#152d43;border-left:2px solid #7ad9ff;border-radius:7px;padding:5px;font-size:11px;min-height:28px}.bug{font-size:24px;color:#76d9ff;text-shadow:0 0 8px #28c9ff}.owned{font-size:11px;max-height:2.5em;overflow:hidden}.notice{font-size:11px;color:#ffb0a0}.roster{font-size:12px}#game{background:linear-gradient(130deg,#0b1d2bf5,#16374bf5);max-height:64dvh}#game button{padding:6px;font-size:12px}#inv span{padding:2px 1px}#sheet input{max-width:100%}</style><style>
 :root{color-scheme:dark;--ice:#aee8fa;--muted:#93b4c6;--panel:#071c2b;--line:#527b91}
 #icebrand{position:fixed;top:max(5px,env(safe-area-inset-top));left:8px;right:8px;z-index:10001;text-align:center;pointer-events:none;padding:7px 4px 8px;background:linear-gradient(180deg,#071826e8,#07182650);border-radius:8px}
@@ -144,6 +144,14 @@ body.using-ar #status{flex:1;min-width:80px}
  body.welcome #game .guide img.bug{width:3.7em;height:3em;flex-basis:3.7em}
  body.welcome #game button.startbig{font-size:clamp(22px,1.3vw,30px)!important;min-height:clamp(54px,7dvh,82px)!important}
 }
+</style><style>
+.finalRound,.roundAlert{background:linear-gradient(115deg,#492f12,#302513);color:#fff3cc;border:1px solid #e5b35b;border-radius:8px;font-size:13px;text-align:center;padding:6px;overflow-wrap:anywhere}
+.finalRound b,.roundAlert strong{color:#ffdc84}
+.roundAlert{position:fixed;z-index:20010;left:50%;top:24%;transform:translateX(-50%);width:min(90vw,390px);pointer-events:none;box-shadow:0 6px 26px #01101db3;line-height:1.45;padding:13px;font-size:15px}
+.roundAlert strong{display:block;font-size:19px}
+#soundTests{flex-wrap:wrap}
+#sheet #soundTests button{flex:1 1 28%}
+#lossRows .compRow button{min-height:36px}
 </style></head>
 <body class="art-ready welcome"><div id="playerbar" hidden></div><header id="icebrand"><img class="artlogo" src="assets/art-v15/logo.webp" alt="Тайны Антарктиды"></header><img id="splash" alt="Экспедиция поднимается по снежному склону к Нордису" src="assets/expedition.webp" width="941" height="1672" fetchpriority="high"><button id="toggle" hidden>Проверить центр</button><div id="panel"><button id="launchAR" type="button">Включить AR</button><button type="button" id="boardView" hidden>Всё поле</button><button type="button" id="manualAR" hidden>Привязать</button><div id="status" role="status">Наведите камеру на Hiro в центре поля</div><div id="detail"></div></div>
 <script>
@@ -268,7 +276,7 @@ document.addEventListener('DOMContentLoaded',()=>{'use strict';
 if(!window.NordisArt){document.getElementById('boot').textContent='Не удалось загрузить приложение. Проверьте интернет и откройте ссылку в обычном браузере.';return}
 let temporary=false;
 const localStorage=(()=>{try{let s=window.localStorage;s.setItem('nordis-check','1');s.removeItem('nordis-check');return s}catch{temporary=true;let memory=new Map();return {getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v)),removeItem:k=>memory.delete(k)}}})();
-const names=['Эйрит','Артефакты','Знания','Механизмы','Топливо'], short=['Эйрит','Арт.','Знан.','Мех.','Топл.'], colors=['#c5a5e5','#f2ca78','#a6d6ef','#bccbd0','#f1a59d'], playerColors=['#45d5e9','#ffb74d','#f07196','#86d66f','#ad8aff','#f8e477','#e5e5e5'];
+const names=['Эйрит','Артефакты','Знания','Механизмы','Топливо'], short=['Эйрит','Арт.','Знан.','Мех.','Топл.'], colors=['#c5a5e5','#f2ca78','#a6d6ef','#bccbd0','#f1a59d'], playerColors={1:'#ffd027',2:'#ae185b',3:'#ff841a',4:'#11141b',5:'#2575ed',6:'#f02631',7:'#d5deed'};
 // Printed board: resource index 0..4, cost digits in resource order, victory points.
 const raw=[
 '1:10011:0','3:10111:0','1:11011:0','2:30010:0','1:11011:0','1:10101:0','3:02001:0','4:11210:0','1:01210:0',
@@ -625,16 +633,42 @@ function discount(i=S.active){let p=S.players[i],d=zero();const resource=faction
 function gain(p,k,n=1){let g=Math.min(n,5-p.hand[k],10-sum(p.hand));p.hand[k]+=Math.max(0,g);return g}
 function legal(id){return !Object.hasOwn(S.owners,id)&&(id===32?owned().some(b=>near(id,b)):edge(id)||owned().some(b=>near(id,b)))}
 function cost(id){let d=discount();return tiles[id].cost.map((v,i)=>Math.max(0,v-d[i]))}
-function payment(id){let c=cost(id),p=player(),h=p.hand.slice(),pay=zero();for(let i=1;i<5;i++){pay[i]=Math.min(c[i],h[i]);h[i]-=pay[i]}pay[0]=c[0]+c.slice(1).reduce((n,v,i)=>n+Math.max(0,v-pay[i+1]),0);return pay[0]<=h[0]?pay:null}
+function minimumChoices(id){
+ const hand=player().hand;
+ return tiles[id].cost.flatMap((qty,k)=>hand[k]>0&&(qty>0||k===0)?[k]:[])
+}
+function payment(id,resource){
+ let c=cost(id),h=player().hand.slice(),pay=zero();
+ if(sum(c)===0){
+  const options=minimumChoices(id);
+  const k=resource===undefined?options[0]:resource;
+  if(!options.includes(k))return null;
+  pay[k]=1;
+  return pay
+ }
+ for(let i=1;i<5;i++){pay[i]=Math.min(c[i],h[i]);h[i]-=pay[i]}pay[0]=c[0]+c.slice(1).reduce((n,v,i)=>n+Math.max(0,v-pay[i+1]),0);return pay[0]<=h[0]?pay:null}
 function bonuses(){let p=player(),a=owned().filter(id=>id!==32),groups=[];let rem=new Set(a);while(rem.size){let first=[...rem][0],g=[first];rem.delete(first);for(let n=0;n<g.length;n++)for(let v of [...rem])if(near(g[n],v)){g.push(v);rem.delete(v)}groups.push(g)}
 let conditions=[a.some(x=>a.some(y=>y!==x&&near(x,y)&&tiles[x].c!==tiles[y].c&&a.some(z=>z!==x&&z!==y&&near(x,z)&&near(y,z)&&new Set([tiles[x].c,tiles[y].c,tiles[z].c]).size===3))),names.some((_,c)=>a.filter(id=>tiles[id].c===c).length>=5),groups.some(g=>new Set(g.map(id=>tiles[id].c)).size>=5)];conditions.forEach((v,i)=>{if(v&&!p.bonus[i]){p.bonus[i]=true;p.po+=[2,2,3][i]}})}
-function claim(id){S.owners[id]=S.active;player().po+=tiles[id].po;S.newTiles.push(id);bonuses()}
+function claim(id){S.owners[id]=S.active;player().po+=tiles[id].po;S.newTiles.push(id);bonuses();
+ if(id!==32&&player().po>=13&&!S.finalRound)S.finalRound={index:S.active,score:player().po}
+}
 
 function advance(){if(S.finished)return;if(S.phase==='quiz'){if(!S.quizDone)return;S.qturn++;let n=S.players.length,r=Math.floor(S.qturn/n),j=S.qturn%n;if(r===3){S.phase='play';S.active=0;S.newTiles=[]}else S.active=r%2?n-1-j:j;S.quizDone=false}else{if(!S.moved)return;S.active++;if(S.active===S.players.length){S.active=0;let max=Math.max(...S.players.map(p=>p.po));if(max>=13){let a=S.players.map((p,i)=>i).filter(i=>S.players[i].po===max).sort((a,b)=>owned(a).length-owned(b).length);let tied=a.filter(i=>owned(i).length===owned(a[0]).length);S.winner=tied[Math.floor(Math.random()*tied.length)];S.finished=true}else{for(let id of S.newTiles){let options=Object.keys(tiles).map(Number).filter(v=>near(v,id)&&!Object.hasOwn(S.owners,v)&&(S.traps[v]||0)<2&&Object.keys(tiles).map(Number).filter(z=>near(z,v)).every(z=>Object.keys(tiles).map(Number).filter(b=>near(b,z)).reduce((n,b)=>n+(S.traps[b]||0),0)<2));if(options.length){let v=options[Math.floor(Math.random()*options.length)];S.traps[v]=(S.traps[v]||0)+1}}S.newTiles=[];S.round++}}S.moved=false;S.bought=false;S.casinoDone=false;S.roll=0}S.message=S.finished?'Партия завершена':'Ход игрока '+(S.active+1)}
 
 function inform(t){S.message=t}
 function requirePlay(){check(S.phase==='play'&&!S.finished,'Партия не в игровой фазе')}
 function requireNoPending(){check(!S.pending,'Сначала ответьте на вопрос')}
+if(a.type==='discard_trap'){
+ requirePlay();
+ const loss=S.trapLoss,p=player(),v=a.resources;
+ check(loss&&S.bought,'Нет активной ловушки');
+ check(Array.isArray(v)&&v.length===5&&v.every((n,k)=>Number.isInteger(n)&&n>=0&&n<=p.hand[k])&&sum(v)===loss.count,'Выберите нужное количество ресурсов из руки');
+ p.hand=p.hand.map((n,k)=>n-v[k]);
+ delete S.trapLoss;
+ inform('Сброшено после ловушки — '+v.flatMap((n,k)=>n?[names[k]+' × '+n]:[]).join(', ')+'. Покупка отменена.');
+ return
+}
+check(!S.trapLoss,'Сначала выберите ресурсы для сброса');
 if(a.type==='choose_discount'){
  check(awaitingDiscount(S),'Скидку можно выбрать только один раз');
  check(availableDiscounts(S).includes(a.resource),'У других участников нет такой скидки');
@@ -661,7 +695,20 @@ if(q.kind==='start'){if(correct){claim(q.id);t='Верно! Гекс '+q.id+' п
 else{if(correct)gain(p,q.stake.k,q.stake.n);else p.hand[q.stake.k]-=q.stake.n;S.casinoDone=true;S.gathered=true;t=correct?'Верно! Ставка удвоена':'Неверно. Ставка потеряна'}
 inform(t+'. Ответ: '+S.pendingPrivate);delete S.pending;delete S.pendingPrivate}
 else if(a.type==='compensate'){check(S.phase==='quiz'&&S.compensation,'Нет компенсации');let p=player(),v=a.resources,c=S.compensation;check(Array.isArray(v)&&v.length===5&&v.every((n,k)=>Number.isInteger(n)&&n>=0&&n<=c.allowed[k]&&n+p.hand[k]<=5)&&sum(v)<=c.limit&&sum(v)+sum(p.hand)<=10,'Недопустимое количество');check(sum(v)===Math.min(c.limit,10-sum(p.hand),c.allowed.reduce((n,v,k)=>n+Math.min(v,5-p.hand[k]),0)),'Распределите все доступные ресурсы');v.forEach((n,k)=>gain(p,k,n));delete S.compensation;S.quizDone=true;inform('Компенсация получена')}
-else if(a.type==='buy'){requirePlay();requireNoPending();let id=a.id,p=player();check(Number.isInteger(id)&&tiles[id]&&legal(id)&&S.moved&&S.gathered&&!S.passBonus&&!S.bought&&!S.blocked?.includes(id),'Покупка недоступна');let pay=payment(id);check(pay,'Недостаточно ресурсов');let traps=S.traps[id]||0;if(traps){delete S.traps[id];let lost=0;for(let i=0;i<traps;i++){let arr=p.hand.flatMap((n,k)=>Array(n).fill(k));if(arr.length){p.hand[arr[Math.floor(Math.random()*arr.length)]]--;lost++}}if(lost){S.blocked.push(id);S.bought=true;inform('Ловушка! Потеряно ресурсов: '+lost+'. Покупка отменена');return}}pay.forEach((v,k)=>p.hand[k]-=v);claim(id);S.bought=true;if(id===32){S.finished=true;S.winner=S.active}inform(id===32?'Нордис приобретён!':'Гекс '+id+' приобретён')}
+else if(a.type==='buy'){requirePlay();requireNoPending();let id=a.id,p=player();check(Number.isInteger(id)&&tiles[id]&&legal(id)&&S.moved&&S.gathered&&!S.passBonus&&!S.bought&&!S.blocked?.includes(id),'Покупка недоступна');
+ const minimum=sum(cost(id))===0;
+ if(minimum)check(Number.isInteger(a.resource),'Выберите один ресурс из цены гекса или Эйрит');
+ const pay=payment(id,a.resource);
+ check(pay,minimum?'Нужен один ресурс из цены гекса или Эйрит':'Недостаточно ресурсов');
+ const traps=S.traps[id]||0;
+ if(traps){
+  delete S.traps[id];
+  S.blocked??=[];S.blocked.push(id);S.bought=true;
+  S.trapLoss={id,count:Math.min(traps,sum(p.hand)),traps};
+  inform('Ловушка! Покупка отменена. Выберите, что сбросить.');
+  return
+ }
+ pay.forEach((v,k)=>p.hand[k]-=v);claim(id);S.bought=true;if(id===32){S.finished=true;S.winner=S.active}inform(id===32?'Нордис приобретён!':'Гекс '+id+' приобретён')}
 else if(a.type==='next'){requireNoPending();check(!S.finished,'Партия завершена');if(S.phase==='quiz')check(S.quizDone&&!S.compensation,'Завершите викторину');else check(S.moved&&S.gathered&&!S.passBonus,'Завершите перемещение и добычу');let before=S.round;advance();if(S.round!==before)S.blocked=[];S.gathered=false;S.passBonus=false;}
 else fail('Неизвестное действие')
 }
@@ -688,13 +735,28 @@ function discount(i=S.active){let p=S.players[i],d=zero();const resource=faction
 function gain(p,k,n=1){let g=Math.min(n,5-p.hand[k],10-sum(p.hand));p.hand[k]+=Math.max(0,g);return g}
 function legal(id){return !Object.hasOwn(S.owners,id)&&(id===32?owned().some(b=>near(id,b)):edge(id)||owned().some(b=>near(id,b)))}
 function cost(id){let d=discount();return tiles[id].cost.map((v,i)=>Math.max(0,v-d[i]))}
-function payment(id){let c=cost(id),p=player(),h=p.hand.slice(),pay=zero();for(let i=1;i<5;i++){pay[i]=Math.min(c[i],h[i]);h[i]-=pay[i]}pay[0]=c[0]+c.slice(1).reduce((n,v,i)=>n+Math.max(0,v-pay[i+1]),0);return pay[0]<=h[0]?pay:null}
+function minimumChoices(id){
+ const hand=player().hand;
+ return tiles[id].cost.flatMap((qty,k)=>hand[k]>0&&(qty>0||k===0)?[k]:[])
+}
+function payment(id,resource){
+ let c=cost(id),h=player().hand.slice(),pay=zero();
+ if(sum(c)===0){
+  const options=minimumChoices(id);
+  const k=resource===undefined?options[0]:resource;
+  if(!options.includes(k))return null;
+  pay[k]=1;
+  return pay
+ }
+ for(let i=1;i<5;i++){pay[i]=Math.min(c[i],h[i]);h[i]-=pay[i]}pay[0]=c[0]+c.slice(1).reduce((n,v,i)=>n+Math.max(0,v-pay[i+1]),0);return pay[0]<=h[0]?pay:null}
 function bonuses(){let p=player(),a=owned().filter(id=>id!==32),groups=[];let rem=new Set(a);while(rem.size){let first=[...rem][0],g=[first];rem.delete(first);for(let n=0;n<g.length;n++)for(let v of [...rem])if(near(g[n],v)){g.push(v);rem.delete(v)}groups.push(g)}
 let conditions=[a.some(x=>a.some(y=>y!==x&&near(x,y)&&tiles[x].c!==tiles[y].c&&a.some(z=>z!==x&&z!==y&&near(x,z)&&near(y,z)&&new Set([tiles[x].c,tiles[y].c,tiles[z].c]).size===3))),names.some((_,c)=>a.filter(id=>tiles[id].c===c).length>=5),groups.some(g=>new Set(g.map(id=>tiles[id].c)).size>=5)];conditions.forEach((v,i)=>{if(v&&!p.bonus[i]){p.bonus[i]=true;p.po+=[2,2,3][i]}})}
-function claim(id){S.owners[id]=S.active;player().po+=tiles[id].po;S.newTiles.push(id);bonuses()}
+function claim(id){S.owners[id]=S.active;player().po+=tiles[id].po;S.newTiles.push(id);bonuses();
+ if(id!==32&&player().po>=13&&!S.finalRound)S.finalRound={index:S.active,score:player().po}
+}
 
 function ownTurn(){return info?.mine.includes(S?.active)&&!S.finished}
-function close(){if(previewing)stopNarration();modal.hidden=true;modalRevision=null}
+function close(){if($('soundTests'))stopEffect();if(previewing)stopNarration();modal.hidden=true;modalRevision=null}
 function show(title,body){if(previewing)stopNarration();window.nordisFullBoard?.(false);modal.hidden=false;modalRevision=info?.revision;sheet.innerHTML='<h3>'+title+'</h3>'+body}
 function btn(label,fn,disabled=false,cls=''){let b=document.createElement('button');b.textContent=label;b.disabled=disabled;b.className=cls;b.onclick=()=>{unlockAudio();effect('click');fn()};return b}
 function add(label,fn,disabled=false,cls=''){sheet.append(btn(label,fn,disabled,cls))}
@@ -704,12 +766,40 @@ const audioKey='nordis-audio-v13';let audioPrefs={effects:0.80,voice:0.70,ambien
 let ctx=null,fxBus=null,ambBus=null,ambSource=null,duck=false,lastMarker=0,ambFilter=null;
 function storeAudio(){try{localStorage.setItem(audioKey,JSON.stringify(audioPrefs))}catch(e){}}
 function refreshAudio(){if(!ctx)return;fxBus.gain.setTargetAtTime(audioPrefs.effects,ctx.currentTime,.025);ambBus.gain.setTargetAtTime(document.hidden||!S||S.finished?0:audioPrefs.ambient*(duck?.18:1),ctx.currentTime,.15)}
-function unlockAudio(){try{if(!ctx){let AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();fxBus=ctx.createGain();fxBus.connect(ctx.destination);ambBus=ctx.createGain();ambBus.gain.value=0;ambBus.connect(ctx.destination);let b=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate),d=b.getChannelData(0),last=0;for(let i=0;i<d.length;i++){last=.985*last+.015*(Math.random()*2-1);d[i]=last*4}ambSource=ctx.createBufferSource();ambSource.buffer=b;ambSource.loop=true;ambFilter=ctx.createBiquadFilter();ambFilter.type='lowpass';ambFilter.frequency.value=650;ambSource.connect(ambFilter).connect(ambBus);ambSource.start()}if(ctx.state==='suspended')ctx.resume().catch(()=>{});refreshAudio()}catch(e){}}
-document.addEventListener('pointerdown',unlockAudio,{capture:true,passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden)stopNarration();refreshAudio()});
+function unlockAudio(){try{if(!ctx){let AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();fxBus=ctx.createGain();fxBus.connect(ctx.destination);ambBus=ctx.createGain();ambBus.gain.value=0;ambBus.connect(ctx.destination);let b=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate),d=b.getChannelData(0),last=0;for(let i=0;i<d.length;i++){last=.985*last+.015*(Math.random()*2-1);d[i]=last*4}ambSource=ctx.createBufferSource();ambSource.buffer=b;ambSource.loop=true;ambFilter=ctx.createBiquadFilter();ambFilter.type='lowpass';ambFilter.frequency.value=650;ambSource.connect(ambFilter).connect(ambBus);ambSource.start()}prepareEffects();if(ctx.state==='suspended')ctx.resume().catch(()=>{});refreshAudio()}catch(e){}}
+document.addEventListener('pointerdown',unlockAudio,{capture:true,passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden){stopNarration();stopEffect()}refreshAudio()});
 function tone(f1,f2,dur,vol,delay=0,shape='sine'){if(!ctx||ctx.state!=='running')return;let t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();o.type=shape;o.frequency.setValueAtTime(Math.max(20,f1),t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(fxBus);o.start(t);o.stop(t+dur+.02)}
 function noise(dur,vol,freq,delay=0,kind='lowpass'){if(!ctx||ctx.state!=='running')return;let len=Math.ceil(ctx.sampleRate*dur),b=ctx.createBuffer(1,len,ctx.sampleRate),a=b.getChannelData(0);for(let i=0;i<len;i++)a[i]=Math.random()*2-1;let s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain(),t=ctx.currentTime+delay;s.buffer=b;f.type=kind;f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(Math.max(40,freq*.25),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f).connect(g).connect(fxBus);s.start(t)}
+const sceneSounds={};
+let currentEffect=null;
+function prepareEffects(){
+ if(!ctx||!audioPrefs.effects)return;
+ for(const name of ['blast','celebrate']){
+  if(sceneSounds[name])continue;
+  sceneSounds[name]=fetch('assets/sounds/'+name+'.mp3')
+   .then(r=>{if(!r.ok)throw Error('sound');return r.arrayBuffer()})
+   .then(bytes=>ctx.decodeAudioData(bytes))
+   .catch(()=>{delete sceneSounds[name];return null})
+ }
+}
+function stopEffect(){
+ if(currentEffect?.source){try{currentEffect.source.stop()}catch{}}
+ currentEffect=null
+}
+async function sceneEffect(name,fallback){
+ stopEffect();prepareEffects();
+ const token={};currentEffect=token;
+ const data=await Promise.race([sceneSounds[name],new Promise(resolve=>setTimeout(resolve,1500))]);
+ if(token!==currentEffect||document.hidden||!ctx||!audioPrefs.effects)return;
+ if(!data){fallback();return}
+ const src=ctx.createBufferSource(),gain=ctx.createGain();
+ src.buffer=data;gain.gain.value=name==='blast'?.82:.7;
+ src.connect(gain).connect(fxBus);token.source=src;
+ src.onended=()=>{if(currentEffect===token)currentEffect=null;src.disconnect();gain.disconnect()};
+ src.start()
+}
 function effect(name){if(!ctx||ctx.state!=='running'||audioPrefs.effects===0||document.hidden)return;switch(name){
-case 'trap':noise(.58,.68,1500);tone(95,33,.75,.30,0,'triangle');noise(.22,.25,4800,.025,'bandpass');tone(750,80,.22,.11,.08,'sawtooth');break;
+case 'trap':sceneEffect('blast',()=>{noise(1.7,.56,1450);tone(126,40,1.8,.26,0,'triangle');noise(1.28,.25,860,.32);noise(.81,.13,650,.84)});break;
 case 'correct':tone(523,523,.16,.18);tone(659,659,.19,.18,.12);tone(880,880,.33,.23,.24);break;
 case 'wrong':tone(330,275,.20,.21,0,'triangle');tone(205,145,.32,.22,.17,'triangle');break;
 case 'dice':for(let i=0;i<5;i++){noise(.045,.065,1600,i*.075);tone(165+i*23,80,.05,.028,i*.075,'triangle')}break;
@@ -717,7 +807,7 @@ case 'gather':tone(760,1030,.13,.075);tone(1200,1350,.10,.045,.08);break;
 case 'buy':tone(180,360,.32,.13,0,'triangle');tone(450,900,.29,.085,.12);break;
 case 'turn':tone(580,620,.13,.055);tone(820,820,.10,.04,.12);break;
 case 'nordis':tone(63,96,.8,.16,0,'triangle');tone(135,180,.60,.09,.13);noise(.65,.12,500);break;
-case 'victory':[262,330,392,523].forEach((f,i)=>tone(f,f,.75,.12,i*.14,'triangle'));tone(65,130,.95,.15);break;
+case 'victory':sceneEffect('celebrate',()=>{[392,523,659,784,659,784,1047].forEach((f,i)=>tone(f,f,1.3,.13,i*.27,'triangle'));for(let i=0;i<34;i++)noise(.12,.12,2800,1.2+i*.079,'bandpass')});break;
 case 'click':tone(900,600,.04,.022);break;
 case 'error':tone(190,150,.13,.055);break;
 }}
@@ -747,7 +837,7 @@ function cue(){
  if(!S.gathered&&ring[player().pos].length)return 'resource';
  if(S.passBonus)return 'bonus';
  if(casinoPending())return 'casino';
- if(S.bought)return S.message?.startsWith('Ловушка')?'trap':'bought';
+ if(S.bought)return S.message?.startsWith('Сброшено после ловушки')?'trap':'bought';
  if(S.message?.includes('Ставка удвоена'))return 'won';
  if(S.message?.includes('Ставка потеряна'))return 'lost';
  return S.message?.includes('Получен ресурс')?'pass':'buy'
@@ -803,7 +893,7 @@ async function narrate(key,message,demo=false){
  }catch{if(demo)$('voiceNote').textContent='Голос телефона недоступен.';ended()}
 }
 function speak(message){
- if(awaitingDiscount(S)||S?.phase==='lobby'||!voice||!audioPrefs.voice||!message||!ownTurn()||document.hidden)return;
+ if(S?.trapLoss||awaitingDiscount(S)||S?.phase==='lobby'||!voice||!audioPrefs.voice||!message||!ownTurn()||document.hidden)return;
  const tag=[code,S.active,S.qturn,S.round,message].join('#');
  if(tag===lastMessage)return;
  lastMessage=tag;narrate(cue(),message)
@@ -839,7 +929,7 @@ function audioSettings(){
   row.append(text,value,input);area.append(row)
  }
  const tests=$('soundTests');
- for(const [label,k] of [['Ловушка','trap'],['Верно','correct'],['Ошибка','wrong'],['Кубик','dice']])tests.append(btn(label,()=>effect(k)));
+ for(const [label,k] of [['Ловушка','trap'],['Верно','correct'],['Ошибка','wrong'],['Кубик','dice'],['Победа','victory']])tests.append(btn(label,()=>effect(k)));
  add(voice?'Отключить голос жука':'Включить голос жука',()=>{
   voice=!voice;lastMessage='';
   try{localStorage.setItem(audioKey+'-voice',voice?'1':'0')}catch{}
@@ -868,7 +958,11 @@ if(!r.ok||!d.state){if(type==='create'&&r.status===409){clearPending();throw Err
 }
 stage='render';let changed=info?.revision!==d.revision||code!==d.code;info=d;S=d.state;code=d.code;
 if(mode==='network'){localStorage.setItem(key+'-code',code);if(type==='create'||type==='recover'||type==='join'){clearPending();clearInvite()}rememberQuestion(d)}
-if(previous&&(previous.active!==S.active||S.finished&&!previous.finished))stopNarration();if(silent&&!changed&&!statusMessage&&previousConn==='online')return true;statusMessage='';refreshAudio();if(changed&&localAction)eventSound(type,previous,S,args);if(!modal.hidden&&(!silent||changed&&modalRevision!==info.revision))close();render();if(type!=='get'||changed){if(ownTurn()&&awaitingDiscount(S)){stopNarration();lastMessage='';chooseDiscount();return true}if(S.finished&&(!previous||!previous.finished)){victoryScreen();if(!localAction)effect('victory')}else if(ownTurn()&&S.pending)question();else if(ownTurn()&&S.compensation)compensate();else autoTurn(previous,type);speak(S.pending?.text||guideSpeech())}return true
+if(previous&&(previous.active!==S.active||S.finished&&!previous.finished))stopNarration();if(silent&&!changed&&!statusMessage&&previousConn==='online')return true;statusMessage='';refreshAudio();if(changed&&localAction)eventSound(type,previous,S,args);if(!modal.hidden&&(!silent||changed&&modalRevision!==info.revision&&(ownTurn()||S.finished||S.phase==='lobby'||previous?.phase==='lobby')))close();render();if(type!=='get'||changed){
+ if(S.finished)document.querySelectorAll('.roundAlert').forEach(el=>el.remove());
+ else if(lastRoundInfo(S)&&!lastRoundInfo(previous))announceRound();
+ if(ownTurn()&&S.trapLoss){stopNarration();lastMessage='';discardTrap();return true}
+ if(ownTurn()&&awaitingDiscount(S)){stopNarration();lastMessage='';chooseDiscount();return true}if(S.finished&&(!previous||!previous.finished)){victoryScreen();if(!localAction)effect('victory')}else if(ownTurn()&&S.pending)question();else if(ownTurn()&&S.compensation)compensate();else autoTurn(previous,type);speak(S.pending?.text||guideSpeech())}return true
 }catch(e){if(stage==='network'){connection='error';statusMessage=e.name==='AbortError'?'Ответ не получен за 25 секунд. Комната могла быть создана.':'Запрос не получил ответа: '+e.message}else if(stage==='render'){statusMessage='Ответ получен, ошибка интерфейса: '+e.message}else{statusMessage=e.message;if(stage==='response'&&connection!=='online')connection='error'}if(raced(type,statusMessage))setTimeout(()=>{if(!busy&&S&&mode==='network')api('get',{},true)},100);if(!silent){effect('error');close();render();show('Не удалось выполнить действие','<p>'+escape(statusMessage)+'</p>');if(type==='join'){add('Ввести код вручную',()=>{clearInvite();join()});add('Повторить вход',()=>{close();api(type,args)})}else if(type==='create'&&statusMessage.includes('Код комнаты уже занят'))add('Выбрать другой код',lobbySetup,false,'primary');else add('Повторить',()=>{close();api(type,args)});if(mode==='network'&&!S){add('Восстановить комнату',()=>{close();api('recover')});add('Играть на одном телефоне',enterLocal)}add('Закрыть',close)}else render();return false}
 finally{if(timer!==null)clearTimeout(timer);busy=false;if(loading?.isConnected){loading.remove();sheet.querySelectorAll('button').forEach(b=>b.disabled=false)}}
 }
@@ -890,7 +984,7 @@ const factionCards={
 6:{title:'Ная',bonus:'−1 Эйрит при покупке гекса',mark:'Э',color:colors[0],portrait:'naya.webp'},
 7:{title:'Исследовательница в серебристой парке',bonus:'Выберите скидку другого игрока на всю партию',mark:'−1',color:'#b8b2df',portrait:'exchange.png'}
 };
-function avatar(f,idx){let item=factionCards[f]||factionCards[7],c=playerColors[idx%playerColors.length]||item.color,portrait=NordisArt.available&&item.portrait;return '<span class="avatar '+(portrait?'hasportrait':'')+'" style="--av:'+c+';--fac:'+item.color+'">'+(portrait?'<img src="'+escape(NordisArt.url(item.portrait))+'" alt="'+escape(item.title)+'" onerror="this.replaceWith(document.createTextNode(\''+item.mark+'\'))">':'<span>'+item.mark+'</span>')+'</span>'}
+function avatar(f,idx){let item=factionCards[f]||factionCards[7],c=playerColors[f]||item.color,portrait=NordisArt.available&&item.portrait;return '<span class="avatar '+(portrait?'hasportrait':'')+'" style="--av:'+c+';--fac:'+item.color+'">'+(portrait?'<img src="'+escape(NordisArt.url(item.portrait))+'" alt="'+escape(item.title)+'" onerror="this.replaceWith(document.createTextNode(\''+item.mark+'\'))">':'<span>'+item.mark+'</span>')+'</span>'}
 const resourceShapes=[
 '<path d="M12 2 19 8 16 20 12 23 5 16 6 7Z" fill="currentColor" stroke="#ecfaff" stroke-width="1"/><path d="M12 2 12 23 19 8 6 7 12 23" fill="none" stroke="#625085" stroke-width="1"/>',
 '<path d="M12 2 23 21H1Z" fill="currentColor" stroke="#fff2d1"/><path d="m12 7 6 11H6Z" fill="#805e32"/><circle cx="12" cy="14" r="2.5" fill="#f8df9d"/>',
@@ -899,15 +993,15 @@ const resourceShapes=[
 '<rect x="4" y="5" width="16" height="17" rx="2" fill="currentColor" stroke="#ffe2d8"/><path d="M8 5V2h9v4M7 8l10 11M17 8 7 19" fill="none" stroke="#863b37" stroke-width="2"/><path d="m19 5 3-3" stroke="#f6b7a6" stroke-width="2"/>'
 ];
 function resourceIcon(k,cls=''){if(NordisArt.available)return '<img class="resicon '+cls+'" alt="'+names[k]+'" src="'+escape(NordisArt.url('icon-'+NordisArt.resources[k]+'.png'))+'">';return '<svg class="resicon '+cls+'" viewBox="0 0 24 24" aria-hidden="true" style="color:'+colors[k]+'">'+resourceShapes[k]+'</svg>'}
-function hexStatus(id){if(!S)return 'hidden';let own=S.owners[id];if(own!==undefined)return own===S.active?'mine':'other';if(id===32)return 'nordis';let ok=S.phase==='quiz'?edge(id):legal(id);return !ok?'hidden':S.phase==='play'&&ownTurn()&&payment(id)?'afford':'open'}
+function hexStatus(id){if(!S)return 'hidden';let own=S.owners[id];if(own!==undefined)return own===S.active?'mine':'other';if(id===32)return 'nordis';let ok=S.phase==='quiz'?edge(id):legal(id);return !ok?'hidden':S.phase==='play'&&ownTurn()&&!S.trapLoss&&payment(id)?'afford':'open'}
 const tilePalette={hidden:'#55768d',mine:'#f3cb51',other:'#cf6065',open:'#4d9b7b',afford:'#8bdf70',nordis:'#86cde4'};
-function updateAR(){if(!window.nordisARUpdate)return;window.nordisARUpdate(S?{session:mode+':'+code+':'+S.players.map(p=>p.name+'/'+p.faction).join('|'),phase:S.phase,tiles:Object.values(tiles).filter(t=>t.id!==32).map(t=>({id:t.id,x:t.x-tiles[32].x,y:t.y-tiles[32].y,c:t.c,state:S.phase==='lobby'?'preview':hexStatus(t.id),owner:S.owners[t.id]})),players:S.phase==='lobby'?[]:S.players.map((p,i)=>({i,name:p.name,faction:p.faction,pos:p.pos,color:playerColors[i]}))}:{session:'',phase:'lobby',tiles:[],players:[]})}
+function updateAR(){if(!window.nordisARUpdate)return;window.nordisARUpdate(S?{session:mode+':'+code+':'+S.players.map(p=>p.name+'/'+p.faction).join('|'),phase:S.phase,tiles:Object.values(tiles).filter(t=>t.id!==32).map(t=>({id:t.id,x:t.x-tiles[32].x,y:t.y-tiles[32].y,c:t.c,state:S.phase==='lobby'?'preview':hexStatus(t.id),owner:S.owners[t.id]})),players:S.phase==='lobby'?[]:S.players.map((p,i)=>({i,name:p.name,faction:p.faction,pos:p.pos,color:playerColors[p.faction]}))}:{session:'',phase:'lobby',tiles:[],players:[]})}
 const resourceMarks=['Э','А','З','М','Т'];
 function miniResources(p){return '<span class="minires">'+names.map((n,k)=>'<span title="'+n+'" style="--res:'+colors[k]+'">'+resourceIcon(k)+'<b>'+(p.hand?.[k]??'—')+'</b></span>').join('')+'</span>'}
 function renderPlayers(){let bar=$('playerbar');if(!bar)return;bar.hidden=!S||!S.players.length;if(bar.hidden){bar.innerHTML='';document.body.classList.remove('has-players');return}document.body.classList.add('has-players');bar.style.setProperty('--count',S.players.length);bar.innerHTML=S.players.map((p,i)=>'<button type="button" class="playerchip '+(S.phase!=='lobby'&&i===S.active&&!S.finished?'current':'')+'" data-index="'+i+'" title="'+escape(p.name)+' · '+p.po+' ПО"><span class="cellnumber">Кл. '+(S.phase==='lobby'?'—':String(p.pos).padStart(2,'0'))+'</span><span class="avatarline">'+avatar(p.faction,i)+'<b>'+p.po+'</b></span><small>'+escape(p.name)+'</small>'+miniResources(p)+'</button>').join('');bar.querySelectorAll('button').forEach(b=>b.onclick=()=>playerStats(+b.dataset.index))}
 function playerStats(i){let p=S.players[i],d=discount(i),hexes=owned(i).sort((a,b)=>a-b),f=factionCards[p.faction];show('Статистика игрока','<div class="statname">'+avatar(p.faction,i)+'<strong>'+escape(p.name)+'</strong></div><p>'+escape(f?.title||'Фракция')+' · '+escape(canChoose(p)&&p.chosenResource!=null?'Скидка до конца партии — '+names[p.chosenResource]+' (−1)':f?.bonus||'')+'</p><div class="statmetrics"><span>Победные очки <b>'+p.po+'</b></span><span>До порога <b>'+Math.max(0,13-p.po)+'</b></span><span>Клетка кольца <b>'+(S.phase==='lobby'?'—':String(p.pos).padStart(2,'0'))+'</b></span><span>Куплено гексов <b>'+hexes.length+'</b></span></div><div class="statresources"><b>Ресурс</b><b>В руке</b><b>Скидка</b>'+names.map((n,k)=>'<span style="color:'+colors[k]+'">'+n+'</span><strong>'+(p.hand?.[k]??'—')+'</strong><span>−'+d[k]+'</span>').join('')+'</div><p>Всего ресурсов: <b>'+(p.hand?sum(p.hand):'—')+'/10</b></p><p>Номера гексов: <b>'+(hexes.join(', ')||'—')+'</b></p>');if(S.phase==='lobby'&&info.mine.includes(i))add('Изменить имя и персонажа',()=>register(i),false,'primary');add('Закрыть',close)}
 function finalOrder(){return S.players.map((p,i)=>({p,i})).sort((a,b)=>a.i===S.winner?-1:b.i===S.winner?1:b.p.po-a.p.po||owned(a.i).length-owned(b.i).length||a.i-b.i)}
-function victoryScreen(){let order=finalOrder(),w=order[0];if(!w)return;show('Итоги экспедиции','<div class="victorytitle">ПОБЕДА</div><div class="victoryname">'+escape(w.p.name)+'</div><div class="victoryreason">'+(S.owners[32]===S.winner?'Нордис приобретён':w.p.po+' победных очков')+' · Раунд '+S.round+'</div><div class="finalranking">'+order.map(({p,i},j)=>'<div class="finalrow '+(j===0?'winner':'')+'"><b>'+(j+1)+'</b>'+avatar(p.faction,i)+'<span>'+escape(p.name)+'<small>'+owned(i).length+' гексов</small></span><strong>'+p.po+' ПО</strong></div>').join('')+'</div>');add('Начать заново',()=>{if(!confirm('Начать новую партию?'))return;if(mode==='local'){localStorage.removeItem(offlineKey)}else{localStorage.removeItem(key+'-code');localStorage.removeItem(key+'-pending');localStorage.removeItem(key+'-pending-max');pendingCode='';pendingMax=0}S=null;info=null;code='';statusMessage='';close();render();startMenu()},false,'primary');add('Закрыть',close)}
+function victoryScreen(){let order=finalOrder(),w=order[0];if(!w)return;show('Итоги экспедиции','<div class="victorytitle">ПОБЕДА</div><div class="victoryname">'+escape(w.p.name)+'</div><div class="victoryreason">'+(S.owners[32]===S.winner?'Нордис приобретён':w.p.po+' победных очков')+' · Раунд '+S.round+'</div>'+(S.finalRound?'<div class="finalRound">Порог 13 ПО · '+escape(lastRoundInfo(S))+'</div>':'')+'<div class="finalranking">'+order.map(({p,i},j)=>'<div class="finalrow '+(j===0?'winner':'')+'"><b>'+(j+1)+'</b>'+avatar(p.faction,i)+'<span>'+escape(p.name)+'<small>'+owned(i).length+' гексов</small></span><strong>'+p.po+' ПО</strong></div>').join('')+'</div>');add('Начать заново',()=>{if(!confirm('Начать новую партию?'))return;if(mode==='local'){localStorage.removeItem(offlineKey)}else{localStorage.removeItem(key+'-code');localStorage.removeItem(key+'-pending');localStorage.removeItem(key+'-pending-max');pendingCode='';pendingMax=0}S=null;info=null;code='';statusMessage='';close();render();startMenu()},false,'primary');add('Закрыть',close)}
 function chooseDiscount(){
  if(!ownTurn()||!awaitingDiscount(S))return;
  const p=player(),title=escape(factionCards[p.faction].title);
@@ -963,17 +1057,79 @@ for(let t of Object.values(tiles)){
  else svg+='<g transform="translate('+(x-6)+' '+(y-10)+') scale(.5)" style="color:'+colors[t.c]+';stroke:#173046;stroke-width:1;paint-order:stroke">'+resourceShapes[t.c]+'</g>';
  svg+='<text x="'+x+'" y="'+(y+10.3)+'" text-anchor="middle" fill="#092235" stroke="#e1f4fa" stroke-width=".65" paint-order="stroke" font-size="8.6" font-weight="bold">'+String(id).padStart(2,'0')+'</text></g>';
 }
-if(!zoom&&S.phase!=='lobby')S.players.forEach((p,i)=>{let [x,y]=NordisArt.ringMM(p.pos),same=S.players.map((v,j)=>v.pos===p.pos?j:-1).filter(j=>j>=0),idx=same.indexOf(i);if(same.length>1){let a=idx*2*Math.PI/same.length;x+=5.1*Math.cos(a);y+=5.1*Math.sin(a)}let f=factionCards[p.faction]||factionCards[7],col=playerColors[i];svg+='<g data-player="'+i+'"><circle cx="'+x+'" cy="'+y+'" r="5.3" fill="#102c3d" stroke="'+col+'" stroke-width="1.1"/>'+(art&&f.portrait?image(f.portrait,x-4.9,y-4.9,9.8,9.8):'<text x="'+x+'" y="'+(y+1.6)+'" fill="'+col+'" text-anchor="middle" font-size="4.3">'+f.mark+'</text>')+'</g>'});svg+='</svg>';show('Карта экспедиции',svg+'<div class="maplegend"><span style="color:#4d9b7b">● Доступны</span><span style="color:#8bdf70">● Можно купить</span><span style="color:#cf6065">● Чужие</span><span style="color:#f3cb51">● Свои</span></div>');if(!S.finished)sheet.querySelectorAll('[data-id]').forEach(g=>g.onclick=()=>tile(+g.dataset.id,mode));sheet.querySelectorAll('[data-player]').forEach(g=>g.onclick=()=>playerStats(+g.dataset.player));add(zoom?'Поле целиком':'Увеличить гексы',()=>map(mode,!zoom));add('Закрыть',close)}
-function tile(id,mode){if(ownTurn()&&awaitingDiscount(S))return chooseDiscount();let t=tiles[id],ok=mode==='quiz'?id!==32&&edge(id)&&!Object.hasOwn(S.owners,id):legal(id),c=mode==='quiz'?t.cost:cost(id),body='';
+if(!zoom&&S.phase!=='lobby')S.players.forEach((p,i)=>{let [x,y]=NordisArt.ringMM(p.pos),same=S.players.map((v,j)=>v.pos===p.pos?j:-1).filter(j=>j>=0),idx=same.indexOf(i);if(same.length>1){let a=idx*2*Math.PI/same.length;x+=5.1*Math.cos(a);y+=5.1*Math.sin(a)}let f=factionCards[p.faction]||factionCards[7],col=playerColors[p.faction];svg+='<g data-player="'+i+'"><circle cx="'+x+'" cy="'+y+'" r="5.3" fill="#102c3d" stroke="'+col+'" stroke-width="1.1"/>'+(art&&f.portrait?image(f.portrait,x-4.9,y-4.9,9.8,9.8):'<text x="'+x+'" y="'+(y+1.6)+'" fill="'+col+'" text-anchor="middle" font-size="4.3">'+f.mark+'</text>')+'</g>'});svg+='</svg>';show('Карта экспедиции',svg+'<div class="maplegend"><span style="color:#4d9b7b">● Доступны</span><span style="color:#8bdf70">● Можно купить</span><span style="color:#cf6065">● Чужие</span><span style="color:#f3cb51">● Свои</span></div>');if(!S.finished)sheet.querySelectorAll('[data-id]').forEach(g=>g.onclick=()=>tile(+g.dataset.id,mode));sheet.querySelectorAll('[data-player]').forEach(g=>g.onclick=()=>playerStats(+g.dataset.player));add(zoom?'Поле целиком':'Увеличить гексы',()=>map(mode,!zoom));add('Закрыть',close)}
+function tile(id,mode){if(ownTurn()&&S?.trapLoss)return discardTrap();if(ownTurn()&&awaitingDiscount(S))return chooseDiscount();let t=tiles[id],ok=mode==='quiz'?id!==32&&edge(id)&&!Object.hasOwn(S.owners,id):legal(id),c=mode==='quiz'?t.cost:cost(id),minimum=mode==='buy'&&!sum(c),body='';
 if(id===32){
 const adjacent=owned().some(b=>near(id,b)),hand=player().hand,canPay=ownTurn()&&Array.isArray(hand)?!!payment(id):null;
-body='<div class="nordis-total"><span>Базовая цена</span><strong>15</strong><span>После скидок</span><strong>'+sum(c)+'</strong></div><div class="pricegrid"><b>Ресурс</b><b>Цена</b><b>Скидка</b><b>Оплата</b><b>В руке</b>'+names.map((n,k)=>'<span style="color:'+colors[k]+'">'+n+'</span><span>'+t.cost[k]+'</span><span>−'+(t.cost[k]-c[k])+'</span><strong>'+c[k]+'</strong><span>'+(Array.isArray(hand)?hand[k]:'—')+'</span>').join('')+'</div><p>Смежный собственный гекс: <b>'+(adjacent?'есть':'нет')+'</b> · '+(canPay===null?'Оплата проверяется в свой ход':canPay?'Ресурсов достаточно':'Ресурсов недостаточно')+'</p><p class="turnhint">Эйрит может заменять другие ресурсы. Скидки не расходуются.</p>';
-}else body='<p>Цена: '+(c.map((n,k)=>n?short[k]+' '+n:'').filter(Boolean).join(' · ')||'Бесплатно')+'</p><p>Победные очки: '+t.po+' · скидка −1</p>';
+body='<div class="nordis-total"><span>Базовая цена</span><strong>15</strong><span>После скидок</span><strong>'+Math.max(1,sum(c))+'</strong></div><div class="pricegrid"><b>Ресурс</b><b>Цена</b><b>Скидка</b><b>Оплата</b><b>В руке</b>'+names.map((n,k)=>'<span style="color:'+colors[k]+'">'+n+'</span><span>'+t.cost[k]+'</span><span>−'+(t.cost[k]-c[k])+'</span><strong>'+c[k]+'</strong><span>'+(Array.isArray(hand)?hand[k]:'—')+'</span>').join('')+'</div><p>Смежный собственный гекс: <b>'+(adjacent?'есть':'нет')+'</b> · '+(canPay===null?'Оплата проверяется в свой ход':canPay?'Ресурсов достаточно':'Ресурсов недостаточно')+'</p><p class="turnhint">Эйрит может заменять другие ресурсы. Скидки не расходуются.</p>';
+}else body='<p>Цена: '+(c.map((n,k)=>n?short[k]+' '+n:'').filter(Boolean).join(' · ')||'1 ресурс из руки')+'</p><p>Победные очки: '+t.po+' · скидка −1</p>';
+if(minimum){
+ const eligible=t.cost.flatMap((v,k)=>v||k===0?[names[k]]:[]);
+ body+='<p class="turnhint">Скидки покрыли цену. Для покупки нужен один временный ресурс на выбор · '+eligible.join(' / ')+'.</p>';
+ if(ownTurn()&&!minimumChoices(id).length)body+='<p class="limitnotice">В руке нет подходящего ресурса.</p>'
+}
 if(id===32&&mode==='buy'&&ownTurn()){let reasons=[];if(!S.moved)reasons.push('Сначала переместитесь');else if(!S.gathered||stepPending())reasons.push('Завершите получение ресурса или казино');if(S.bought)reasons.push('В этом ходу покупка уже совершена');if(reasons.length)body+='<p class="limitnotice">'+reasons.join(' · ')+'</p>'}body+='<p>'+(Object.hasOwn(S.owners,id)?'Владелец: '+escape(S.players[S.owners[id]].name):ok?'Территория доступна':'Территория недоступна')+'</p>';
-if(NordisArt.available)body='<div class="tilePreview"><img src="'+escape(NordisArt.url(id===32?'nordis.webp':'hex-'+NordisArt.resources[t.c]+'.webp'))+'" alt=""></div>'+body;show(id===32?'Нордис · центральный гекс':'Гекс '+id+' · '+names[t.c],body);if(mode==='quiz')add('Ответить на вопрос',()=>api('question',{kind:'start',id}),!ownTurn()||!ok||S.quizDone,'primary');else add('Купить',()=>api('buy',{id}),!ownTurn()||!ok||!S.moved||!S.gathered||stepPending()||!!S.pending||S.bought||!payment(id),'primary');add('К карте',()=>map(mode));add('Закрыть',close)}
+if(NordisArt.available)body='<div class="tilePreview"><img src="'+escape(NordisArt.url(id===32?'nordis.webp':'hex-'+NordisArt.resources[t.c]+'.webp'))+'" alt=""></div>'+body;show(id===32?'Нордис · центральный гекс':'Гекс '+id+' · '+names[t.c],body);if(mode==='quiz')add('Ответить на вопрос',()=>api('question',{kind:'start',id}),!ownTurn()||!ok||S.quizDone,'primary');else add(minimum?'Выбрать ресурс для оплаты':'Купить',()=>minimum?minimumPurchase(id):api('buy',{id}),!ownTurn()||!ok||!S.moved||!S.gathered||stepPending()||!!S.pending||S.bought||!payment(id),'primary');add('К карте',()=>map(mode));add('Закрыть',close)}
 window.openNordis=()=>{if(!S||S.phase==='lobby'||S.finished){show('Нордис','<p>Для покупки начните партию.</p>');add('Закрыть',close);return}if(S.phase!=='play'){show('Нордис','<p>Покупка центрального гекса доступна после стартовой викторины.</p>');add('Закрыть',close);return}if(!ownTurn()){show('Нордис','<p>Сейчас ход игрока '+escape(player().name)+'. Покупка доступна только в свой ход.</p>');add('Закрыть',close);return}if(S.pending){question();return}tile(32,'buy')};
 window.openARHex=id=>{if(!S||S.phase==='lobby'||S.finished||!tiles[id])return;if(ownTurn()&&S.pending){question();return}if(ownTurn()&&S.compensation){compensate();return}tile(id,S.phase==='quiz'?'quiz':'buy')};window.openARPlayer=i=>{if(S?.players[i])playerStats(i)};
 function question(){if(!S.pending||!ownTurn())return;show('Вопрос экспедиции', '<p>'+escape(S.pending.text)+'</p>');S.pending.choices.forEach(a=>add(a,()=>api('answer',{answer:a})));add('Свернуть',close)}
+function discardTrap(){
+ if(!ownTurn()||!S.trapLoss)return;
+ const {id,traps,count}=S.trapLoss,hand=player().hand,selected=zero();
+ const text=count===1?'Выберите один ресурс из руки.':'Выберите два ресурса из руки. Можно два одинаковых.';
+ show((traps===1?'Ловушка':'Две ловушки')+' · гекс '+id,
+  '<p><b>'+escape(player().name)+'</b>, покупка отменена. Цена гекса не списана.</p><p>'+text+'</p><div id="lossProgress" class="compProgress" aria-live="polite"></div><div id="lossRows"></div>');
+ const controls=[];
+ for(let k=0;k<hand.length;k++){
+  if(!hand[k])continue;
+  const row=document.createElement('div'),label=document.createElement('div'),value=document.createElement('b');
+  row.className='compRow';row.dataset.resource=k;
+  label.innerHTML=resourceIcon(k)+' <b>'+names[k]+'</b><small>В руке · '+hand[k]+'</small>';
+  const minus=btn('−',()=>{selected[k]--;paint()}),plus=btn('+',()=>{selected[k]++;paint()});
+  minus.setAttribute('aria-label','Убрать из сброса · '+names[k]);
+  plus.setAttribute('aria-label','Добавить в сброс · '+names[k]);
+  row.append(label,minus,value,plus);$('lossRows').append(row);
+  controls.push({k,minus,value,plus})
+ }
+ const confirm=btn('Подтвердить сброс',()=>api('discard_trap',{resources:selected.slice()}),true,'primary');
+ sheet.append(confirm);add('Свернуть',close);
+ function paint(){
+  const total=sum(selected);
+  $('lossProgress').textContent='К сбросу · '+total+' из '+count;
+  for(const {k,minus,value,plus} of controls){
+   minus.disabled=selected[k]===0;plus.disabled=selected[k]>=hand[k]||total===count;value.textContent=selected[k]
+  }
+  confirm.disabled=total!==count
+ }
+ paint()
+}
+function minimumPurchase(id){
+ const choices=minimumChoices(id);
+ if(!choices.length)return;
+ show('Оплата · '+(id===32?'Нордис':'гекс '+id),'<p>Скидки покрыли всю цену. Отдайте один ресурс из исходной цены гекса или Эйрит.</p>');
+ for(const resource of choices){
+  add('Купить за 1 · '+names[resource],()=>api('buy',{id,resource}),false,'primary')
+ }
+ add('Назад',()=>tile(id,'buy'))
+}
+function lastRoundInfo(state){
+ if(!state||state.phase==='lobby')return null;
+ const first=state.finalRound;
+ const index=first?.index??state.players.findIndex(p=>p.po>=13);
+ if(index<0||!state.players[index])return null;
+ return state.players[index].name+' · '+(first?.score??state.players[index].po)+' ПО'
+}
+function roundBanner(){
+ const who=lastRoundInfo(S);
+ return who&&!S.finished?'<div class="finalRound" role="status"><b>Последний круг</b> · '+escape(who)+'</div>':''
+}
+function announceRound(){
+ const note=document.createElement('div');
+ note.className='roundAlert';note.setAttribute('role','alert');
+ note.innerHTML='<strong>Последний круг</strong>'+escape(lastRoundInfo(S))+'<br>Доигрываем текущий раунд.';
+ document.body.append(note);
+ setTimeout(()=>note.remove(),4100)
+}
 function compensate(){
 let c=S.compensation,p=player();if(!c||!ownTurn())return;
 let caps=c.allowed.map((v,k)=>Math.max(0,Math.min(v,5-p.hand[k]))),target=Math.max(0,Math.min(c.limit,10-sum(p.hand),sum(caps))),chosen=zero();
@@ -994,7 +1150,7 @@ function move(){if(!S||S.phase!=='play'||!ownTurn()||S.moved)return;if(!S.roll){
 function casinoPending(){return !!(S?.phase==='play'&&S.moved&&!ring[player().pos].length&&!S.casinoDone&&!S.bought)}
 function stepPending(){return !!(S?.phase==='play'&&S.moved&&(!S.gathered||S.passBonus||casinoPending()))}
 function landingFlow(){if(!S||!ownTurn()||S.phase!=='play'||!S.moved)return;if(S.pending){question();return}if(!S.gathered&&ring[player().pos].length){gather();return}if(S.passBonus){gather(true);return}if(casinoPending()){casino();return}}
-function autoTurn(previous,type){if(!S||S.finished||!ownTurn()||S.phase!=='play'||S.pending||S.compensation)return;let newTurn=type==='choose_discount'||!previous||previous.phase!=='play'||previous.active!==S.active||previous.round!==S.round;if(S.moved){if(newTurn||['move','gather','passbonus','get','recover','join'].includes(type))landingFlow();return}if(type==='roll'||newTurn||type==='next'){if(S.roll)move();else roll()}}
+function autoTurn(previous,type){if(!S||S.finished||!ownTurn()||S.phase!=='play'||S.pending||S.compensation||S.trapLoss)return;let newTurn=type==='choose_discount'||!previous||previous.phase!=='play'||previous.active!==S.active||previous.round!==S.round;if(S.moved){if(newTurn||['move','gather','passbonus','get','recover','join'].includes(type))landingFlow();return}if(type==='roll'||newTurn||type==='next'){if(S.roll)move();else roll()}}
 function gather(bonus=false){let p=player(),options=bonus?[0,1,2,3,4]:ring[p.pos],type=bonus?'passbonus':'gather',full=sum(p.hand)>=10;show(bonus?'Бонус за круг':'Выберите ресурс','<p>'+escape(p.name)+' · '+(bonus?'Получите один дополнительный ресурс.':'Клетка '+String(p.pos).padStart(2,'0'))+'</p>'+(full?'<p class="limitnotice">Рука заполнена (10/10). Выберите новый ресурс, затем старый для замены.</p>':''));options.forEach(k=>{let atLimit=p.hand[k]>=5;add(names[k]+' · '+p.hand[k]+'/5'+(atLimit?' · лимит вида':full?' · заменить':''),()=>{if(atLimit){show('Лимит вида','<p>У вас уже 5 единиц ресурса «'+names[k]+'». Больше нельзя. Выберите другой ресурс или откажитесь.</p>');add('Назад к выбору',()=>gather(bonus));add('Оставить ресурсы без изменений',()=>api(type,{k:-1}));return}if(full)replaceResource(k,bonus);else api(type,{k})})});if(full||options.every(k=>p.hand[k]>=5))add('Оставить ресурсы без изменений',()=>api(type,{k:-1}));add('Свернуть',close)}
 function replaceResource(k,bonus){let p=player(),type=bonus?'passbonus':'gather';show('Заменить ресурс','<p>Новый ресурс: <b>'+names[k]+'</b></p><p>Выберите один старый ресурс, который сбросите. Скидки не меняются.</p>');names.forEach((name,d)=>{if(d!==k&&p.hand[d]>0)add('−1 '+name+' · в руке '+p.hand[d],()=>api(type,{k,discard:d}),false,'stepchoice')});add('Назад',()=>gather(bonus));add('Оставить ресурсы без изменений',()=>api(type,{k:-1}))}
 function casino(){let p=player(),allowed=[1,2,3,4].filter(k=>p.hand[k]>0),usable=allowed.filter(k=>Math.min(3,p.hand[k],5-p.hand[k],10-sum(p.hand))>0);show('Казино Нордиса','<p>'+escape(p.name)+' · клетка '+String(p.pos).padStart(2,'0')+'</p><p>Поставьте 1–3 единицы ресурса. Правильный ответ удваивает ставку, неправильный — ставка теряется.</p>'+(usable.length?'<select id="stakeK">'+usable.map(k=>'<option value="'+k+'">'+names[k]+' ('+p.hand[k]+')</option>').join('')+'</select><select id="stakeN"></select>':'<p>Нет доступной ставки с учётом лимита ресурсов.</p>'));if(usable.length){function update(){let k=+$('stakeK').value,n=Math.min(3,p.hand[k],5-p.hand[k],10-sum(p.hand));$('stakeN').innerHTML=Array.from({length:n},(_,i)=>'<option>'+(i+1)+'</option>').join('')}$('stakeK').onchange=update;update();add('Сделать ставку',()=>api('question',{kind:'casino',stake:{k:+$('stakeK').value,n:+$('stakeN').value}}),false,'primary')}add('Пропустить казино',()=>api('skip_casino'));add('Свернуть',close)}
@@ -1013,6 +1169,7 @@ function guideText(){
   return info.host?'Все в сборе. Нажмите «Начать».':'Все в сборе. Ведущий запускает партию.';
  }
  if(!ownTurn())return 'Сейчас ходит '+player().name+'. Дождитесь своего хода.';
+ if(S.trapLoss)return 'Сбросьте '+(S.trapLoss.count===1?'один ресурс':'два ресурса')+' из руки, чтобы завершить ход.';
  if(awaitingDiscount(S))return 'Выберите скидку другого игрока. Она останется с вами до конца партии.';
  if(S.pending)return 'Ответьте на вопрос. Выберите один из вариантов.';
  if(S.compensation)return 'Выберите компенсацию из ресурсов, указанных на гексе.';
@@ -1031,14 +1188,14 @@ function guideSpeech(){
 function guide(){
  const hint=guideText(),event=S&&!awaitingDiscount(S)&&S.phase!=='lobby'&&!S.finished&&ownTurn()&&S.message&&!/^Ход игрока|^Выберите крайний гекс|^Ответьте на вопрос/.test(S.message)?S.message:'';
  const wrap=document.createElement('div');wrap.className='guide';
- const bug=btn('',()=>{show('Жук-помощник','<p>'+escape(event)+'</p><p>'+escape(hint)+'</p>');if(S?.phase!=='lobby'&&ownTurn()&&!awaitingDiscount(S)&&voice&&audioPrefs.voice)add('Повторить вслух',()=>{lastMessage='';speak(S.pending?.text||guideSpeech())});add('Настройки голоса',audioSettings);add('Закрыть',close)},false,'guidebutton');
+ const bug=btn('',()=>{show('Жук-помощник','<p>'+escape(event)+'</p><p>'+escape(hint)+'</p>');if(S?.phase!=='lobby'&&ownTurn()&&!S.trapLoss&&!awaitingDiscount(S)&&voice&&audioPrefs.voice)add('Повторить вслух',()=>{lastMessage='';speak(S.pending?.text||guideSpeech())});add('Настройки голоса',audioSettings);add('Закрыть',close)},false,'guidebutton');
  bug.setAttribute('aria-label','Жук-помощник. Подсказка и настройки голоса');
  const pic=new Image();pic.src=NordisArt.url('beetle.webp');pic.alt='';pic.className='bug';bug.append(pic);
  const text=document.createElement('div');text.setAttribute('role','status');
  if(event){let strong=document.createElement('strong');strong.textContent=event;text.append(strong)}
  text.append(document.createTextNode(hint));wrap.append(bug,text);game.append(wrap);
 }
-function render(){if(!S||S.finished)window.nordisFullBoard?.(false);document.body.classList.toggle('welcome',!S);renderPlayers();updateAR();game.innerHTML='<div class="brand"><small>ЭКСПЕДИЦИЯ / НОРДИС</small><span class="version">V1.5.5</span></div>'+gameStatus();if(temporary)game.insertAdjacentHTML('beforeend','<div class="notice">Браузер запретил сохранение. После закрытия связь с партией потеряется. Откройте ссылку в обычном браузере.</div>');if(statusMessage){let d=document.createElement('div');d.textContent=statusMessage;d.className='notice';game.append(d)}if(!S){guide();let b=btn('НАЧАТЬ',startMenu,connection==='connecting','primary startbig');game.append(b);return}if(S.phase==='lobby'){guide();if(mode==='network'){let c=btn('Код комнаты: '+code+' · Пригласить',invite,false,'roomhud');game.append(c)}game.insertAdjacentHTML('beforeend','<strong>Участники экспедиции '+S.players.length+'/'+S.max+'</strong><div class="roster">Нажмите на свой аватар сверху, чтобы изменить имя или персонажа до начала партии.</div>');row([btn('Добавить игрока',()=>register(),S.players.length>=S.max),btn(mode==='local'?'Статус':'Пригласить',mode==='local'?standings:invite)]);row([btn('Начать',()=>api('start'),!info.host||S.players.length!==S.max,'primary'),btn('Меню',menu)]);return}let active=S.active,view=ownTurn()?active:(info.mine[0]??active),p=S.players[view],d=discount(view);game.insertAdjacentHTML('beforeend','<div class="line"><strong>'+escape(S.finished?'Победитель: '+S.players[S.winner].name:'Ход: '+S.players[active].name)+'</strong><span style="text-align:right">'+(S.phase==='quiz'?'Квиз '+(Math.floor(S.qturn/S.players.length)+1)+'/3':'Раунд '+S.round)+(S.phase==='play'&&S.roll?' · '+diceFaces[S.roll]+' '+S.roll:'')+'</span></div><div class="line"><span>'+escape(p.name)+' · '+p.po+' ПО</span><span>'+ (p.hand?sum(p.hand)+'/10 ресурсов':'Ресурсы недоступны')+'</span></div>'+progressMarkup(p)+'<div id="inv">'+names.map((_,k)=>'<span style="border-top:3px solid '+colors[k]+'">'+resourceIcon(k)+'<span class="reslabel">'+short[k]+'</span><b>'+ (p.hand?p.hand[k]:'—')+'</b><small>−'+d[k]+'</small></span>').join('')+'</div><div class="owned">Мои гексы: '+(owned(view).join(', ')||'—')+'</div>');guide();
-if(!S.finished&&ownTurn()){if(awaitingDiscount(S)){row([btn('Выбрать скидку',chooseDiscount,false,'primary'),btn('Меню',menu)]);return}if(S.phase==='quiz'){row([btn(S.pending?'Вопрос':S.compensation?'Компенсация':'Выбрать гекс',()=>S.pending?question():S.compensation?compensate():map('quiz'),!!S.quizDone,'primary'),btn('Передать ход',()=>api('next'),!S.quizDone)])}else{let actions=[];if(!S.moved)actions.push(btn(S.roll?'Шаги '+S.roll:'Кубик',()=>S.roll?move():roll(),false,'primary'));else if(S.pending)actions.push(btn('Вопрос',question,false,'primary'));else if(stepPending())actions.push(btn(!S.gathered&&ring[player().pos].length?'Выбрать ресурс':S.passBonus?'Бонус за круг':'Казино',landingFlow,false,'primary'));actions.push(btn('Гексы',()=>map('buy'),stepPending()||!!S.pending),btn('Нордис',window.openNordis,stepPending()||!!S.pending));row(actions);let bs=[];bs.push(btn('Передать ход',()=>api('next'),!S.moved||!S.gathered||stepPending()||!!S.pending,'primary'),btn('Меню',menu));row(bs);return}}row([S.finished?btn('Итоги партии',victoryScreen,false,'primary'):btn('Карта',()=>map(S.phase==='quiz'?'quiz':'buy')),btn('Меню',menu)])}
-NordisArt.ready.then(()=>{if(NordisArt.available){document.body.classList.add('art-ready');$('icebrand').innerHTML='<img class="artlogo" src="'+escape(NordisArt.url('logo.webp'))+'" alt="Тайны Антарктиды">'}render()});render();let invitation=(new URLSearchParams(location.search).get('room')||'').trim().toUpperCase();if(invitation&&!/^([A-Z0-9]{6}|[A-F0-9]{16})$/.test(invitation)){clearInvite();join()}else if(invitation){setMode('network');api('join',{code:invitation})}else if(mode==='local'&&localStorage.getItem(offlineKey))api('get');else if(code)api('get');setInterval(()=>{if(mode==='network'&&code&&!busy&&(modal.hidden||$('inviteLink'))&&S&&!S.finished&&!document.hidden)api('get',{},true)},4000);
+function render(){if(!S||S.finished)window.nordisFullBoard?.(false);if(!S)document.querySelectorAll('.roundAlert').forEach(el=>el.remove());document.body.classList.toggle('welcome',!S);renderPlayers();updateAR();game.innerHTML='<div class="brand"><small>ЭКСПЕДИЦИЯ / НОРДИС</small><span class="version">V1.5.6</span></div>'+gameStatus()+roundBanner();if(temporary)game.insertAdjacentHTML('beforeend','<div class="notice">Браузер запретил сохранение. После закрытия связь с партией потеряется. Откройте ссылку в обычном браузере.</div>');if(statusMessage){let d=document.createElement('div');d.textContent=statusMessage;d.className='notice';game.append(d)}if(!S){guide();let b=btn('НАЧАТЬ',startMenu,connection==='connecting','primary startbig');game.append(b);return}if(S.phase==='lobby'){guide();if(mode==='network'){let c=btn('Код комнаты: '+code+' · Пригласить',invite,false,'roomhud');game.append(c)}game.insertAdjacentHTML('beforeend','<strong>Участники экспедиции '+S.players.length+'/'+S.max+'</strong><div class="roster">Нажмите на свой аватар сверху, чтобы изменить имя или персонажа до начала партии.</div>');row([btn('Добавить игрока',()=>register(),S.players.length>=S.max),btn(mode==='local'?'Статус':'Пригласить',mode==='local'?standings:invite)]);row([btn('Начать',()=>api('start'),!info.host||S.players.length!==S.max,'primary'),btn('Меню',menu)]);return}let active=S.active,view=ownTurn()?active:(info.mine[0]??active),p=S.players[view],d=discount(view);game.insertAdjacentHTML('beforeend','<div class="line"><strong>'+escape(S.finished?'Победитель: '+S.players[S.winner].name:'Ход: '+S.players[active].name)+'</strong><span style="text-align:right">'+(S.phase==='quiz'?'Квиз '+(Math.floor(S.qturn/S.players.length)+1)+'/3':'Раунд '+S.round)+(S.phase==='play'&&S.roll?' · '+diceFaces[S.roll]+' '+S.roll:'')+'</span></div><div class="line"><span>'+escape(p.name)+' · '+p.po+' ПО</span><span>'+ (p.hand?sum(p.hand)+'/10 ресурсов':'Ресурсы недоступны')+'</span></div>'+progressMarkup(p)+'<div id="inv">'+names.map((_,k)=>'<span style="border-top:3px solid '+colors[k]+'">'+resourceIcon(k)+'<span class="reslabel">'+short[k]+'</span><b>'+ (p.hand?p.hand[k]:'—')+'</b><small>−'+d[k]+'</small></span>').join('')+'</div><div class="owned">Мои гексы: '+(owned(view).join(', ')||'—')+'</div>');guide();
+if(!S.finished&&ownTurn()){if(S.trapLoss){row([btn('Выбрать сброс',discardTrap,false,'primary'),btn('Меню',menu)]);return}if(awaitingDiscount(S)){row([btn('Выбрать скидку',chooseDiscount,false,'primary'),btn('Меню',menu)]);return}if(S.phase==='quiz'){row([btn(S.pending?'Вопрос':S.compensation?'Компенсация':'Выбрать гекс',()=>S.pending?question():S.compensation?compensate():map('quiz'),!!S.quizDone,'primary'),btn('Передать ход',()=>api('next'),!S.quizDone)])}else{let actions=[];if(!S.moved)actions.push(btn(S.roll?'Шаги '+S.roll:'Кубик',()=>S.roll?move():roll(),false,'primary'));else if(S.pending)actions.push(btn('Вопрос',question,false,'primary'));else if(stepPending())actions.push(btn(!S.gathered&&ring[player().pos].length?'Выбрать ресурс':S.passBonus?'Бонус за круг':'Казино',landingFlow,false,'primary'));actions.push(btn('Гексы',()=>map('buy'),stepPending()||!!S.pending),btn('Нордис',window.openNordis,stepPending()||!!S.pending));row(actions);let bs=[];bs.push(btn('Передать ход',()=>api('next'),!S.moved||!S.gathered||stepPending()||!!S.pending,'primary'),btn('Меню',menu));row(bs);return}}row([S.finished?btn('Итоги партии',victoryScreen,false,'primary'):btn('Карта',()=>map(S.phase==='quiz'?'quiz':'buy')),btn('Меню',menu)])}
+NordisArt.ready.then(()=>{if(NordisArt.available){document.body.classList.add('art-ready');$('icebrand').innerHTML='<img class="artlogo" src="'+escape(NordisArt.url('logo.webp'))+'" alt="Тайны Антарктиды">'}render()});render();let invitation=(new URLSearchParams(location.search).get('room')||'').trim().toUpperCase();if(invitation&&!/^([A-Z0-9]{6}|[A-F0-9]{16})$/.test(invitation)){clearInvite();join()}else if(invitation){setMode('network');api('join',{code:invitation})}else if(mode==='local'&&localStorage.getItem(offlineKey))api('get');else if(code)api('get');setInterval(()=>{if(mode==='network'&&code&&!busy&&(modal.hidden||$('inviteLink')||S?.phase==='play'&&!ownTurn())&&S&&!S.finished&&!document.hidden)api('get',{},true)},4000);
 },{once:true});</script></body></html>
