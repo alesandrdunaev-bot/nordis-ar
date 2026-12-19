@@ -5,7 +5,7 @@ const base=new URL('assets/art-v15/',location.href);
 const resources=['eyrit','artifacts','knowledge','mechanisms','fuel'];
 const portraits={1:'wei.webp',2:'lavrov.webp',3:'gleb.webp',4:'sedov.webp',5:'jessica.webp',6:'naya.webp',7:'exchange.png'};
 // Additional characters load separately, so the existing v15 ZIP still works.
-const characters={1:'wei.glb',5:'jessica.glb'};
+const characters={1:'wei.glb',2:'lavrov.glb',3:'gleb.glb',4:'sedov.glb',5:'jessica.glb',6:'naya.glb',7:'silver.glb'};
 const expected=['logo.webp','nordis.webp','beetle.webp','ice-track.webp','naya.webp','gleb.webp','lavrov.webp','sedov.webp','wei.webp','jessica.webp','jessica.glb','board.json','hiro.png',...resources.flatMap(r=>['hex-'+r+'.webp','icon-'+r+'.png',r+'.glb']),...Array.from({length:7},(_,i)=>'ice-'+i+'.webp')];
 const mime=n=>n.endsWith('.glb')?'model/gltf-binary':n.endsWith('.webp')?'image/webp':n.endsWith('.png')?'image/png':'application/json';
 const urls=new Map(),api={resources,portraits,available:true,source:'server',geometry:{width:420,height:297,marker:{x:210,y:153.5,black_mm:20},pitch:29.5}};
@@ -123,6 +123,7 @@ api.attachAR=function(scene,marker,nordis){
   token.idle=mixer.clipAction(idle);token.walk=mixer.clipAction(walk);
   token.template=el;token.mixer=mixer;
   if(character==='wei.glb')token.walk.setEffectiveTimeScale(1.45);
+  else if(character!=='jessica.glb')token.walk.setEffectiveTimeScale(walk.duration/.72);
   disposePortrait(token);body.clear();body.add(wrapper);
   if(token.segment)faceSegment(token);
   setMoving(token,token.moving,true);
