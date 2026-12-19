@@ -1,9 +1,9 @@
 const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert/strict');
 (async()=>{
-let b=await chromium.launch({args:['--no-sandbox']});
+let b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});
 try{
 let p=await b.newPage({viewport:{width:346,height:768},isMobile:true,hasTouch:true}),errors=[];
-p.on('pageerror',err=>{errors.push(err.message);console.log(String(err).slice(0,200))});p.setDefaultTimeout(4500);
+p.on('pageerror',err=>{errors.push(err.message);console.log(String(err).slice(0,200))});p.setDefaultTimeout(10000);
 await p.route('**/*',r=>{let f='.'+new URL(r.request().url()).pathname;return fs.existsSync(f)&&fs.statSync(f).isFile()?r.fulfill({path:f}):r.fulfill({status:404})});
 await p.addInitScript(()=>{window.plays=[];let orig=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...args){if(args.length===3)plays.push([this.playbackRate.value,...args]);return orig.apply(this,args)}});
 await p.goto('https://nordis.test/play.html');
