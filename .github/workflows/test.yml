@@ -1,4 +1,4 @@
-name: Verify public Nordis release
+name: Check desktop layout and permanent discounts
 on:
   push:
     branches: [test/nordis-mobile-v154]
@@ -13,24 +13,5 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          python - <<'PY'
-          from urllib.request import urlopen
-          from pathlib import Path
-          import time, concurrent.futures, json
-          def check(file):
-              for attempt in range(14):
-                  try:
-                      with urlopen('https://alesandrdunaev-bot.github.io/nordis-ar/'+str(file)+'?v=154',timeout=15) as response:
-                          if response.read()==file.read_bytes(): return True
-                  except OSError: pass
-                  time.sleep(6)
-              raise ValueError(file)
-          check(Path('play.html'))
-          with concurrent.futures.ThreadPoolExecutor(4) as pool:
-              files=[Path('assets/voices/clips.json'),*Path('assets/voices').glob('*.mp3')]
-              assert len(files)==65 and all(pool.map(check,files))
-          print("Verified 66 live files")
-          with urlopen("https://bwbeuhkhdgjrpjijtiuo.supabase.co/functions/v1/nordis-game-v12",timeout=15) as response:
-              assert json.load(response)["ok"]
-          print("Game endpoint ready")
-          PY
+          npm install --no-save playwright@1.56.1
+          node welcome.cjs
