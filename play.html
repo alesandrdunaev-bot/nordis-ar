@@ -1052,7 +1052,7 @@ const factionCards={
 4:{title:'Роман Седов',bonus:'−1 топливо при покупке гекса',mark:'Т',color:colors[4],portrait:'sedov.webp'},
 5:{title:'Джессика Смитт',bonus:'Выберите скидку другого игрока на всю партию',mark:'−1',color:'#9cc2f1',portrait:'jessica.webp'},
 6:{title:'Ная',bonus:'−1 Эйрит при покупке гекса',mark:'Э',color:colors[0],portrait:'naya.webp'},
-7:{title:'Исследовательница в серебристой парке',bonus:'Выберите скидку другого игрока на всю партию',mark:'−1',color:'#b8b2df',portrait:'exchange.png'}
+7:{title:'Сигрид',bonus:'Выберите скидку другого игрока на всю партию',mark:'−1',color:'#b8b2df',portrait:'exchange.png'}
 };
 function avatar(f,idx){let item=factionCards[f]||factionCards[7],c=playerColors[f]||item.color,portrait=NordisArt.available&&item.portrait;return '<span class="avatar '+(portrait?'hasportrait':'')+'" style="--av:'+c+';--fac:'+item.color+'">'+(portrait?'<img src="'+escape(NordisArt.url(item.portrait))+'" alt="'+escape(item.title)+'" onerror="this.replaceWith(document.createTextNode(\''+item.mark+'\'))">':'<span>'+item.mark+'</span>')+'</span>'}
 const resourceShapes=[
