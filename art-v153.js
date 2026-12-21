@@ -41,6 +41,62 @@ api.finishSurface=function(root,renderer,kind){
   }
  });
 };
+// Offsets in marker units (20 mm). The figures face +Z while idle.
+// Bounds include the full Idle clips, boots, coat hems and the raised arm.
+const figureSize=3;
+const footprints=[
+ [.84,.69,.83], [.78,.68,1.36], [.73,.52,.62], [.84,.56,.58],
+ [.72,.47,.83], [.54,.47,.64], [.78,.57,.63], [.79,.70,.67]
+];
+function playerSlots(list){
+ const groups=new Map(),placed=[],result=new Map();
+ for(const p of list){
+  if(!groups.has(p.pos))groups.set(p.pos,[]);
+  groups.get(p.pos).push(p)
+ }
+ // Preserve single-cell anchors first. Keep placement identical on all phones.
+ const order=[...groups].sort(([a,x],[b,y])=>x.length-y.length||a-b);
+ for(const [pos,group] of order){
+  group.sort((a,b)=>a.i-b.i);
+  const [x,z]=api.ringMM(pos).map(v=>v/20);
+  const top=pos<=10,bottom=pos>=20&&pos<=30,side=!top&&!bottom;
+  const outward=pos>10&&pos<20?1:-1;
+  const rows=[[],[1],[2],[2,1],[2,2],[3,2],[3,3],side?[3,2,2]:[3,4]][group.length];
+  let at=0;
+  for(let row=0;row<rows.length;row++){
+   const count=rows[row];
+   for(let j=0;j<count;j++){
+    const p=group[at++],[half,back,front]=footprints[p.faction]||footprints[0];
+    const dx=(j-(count-1)/2)*1.66+(side&&count===3?outward*.65:0);
+    const dz=side?(row-(rows.length-1)/2)*1.48:(top?-1:1)*row*1.48;
+    const free=(u,v)=>placed.every(b=>Math.abs(x+u-b.x)>=half+b.half||
+      z+v-back>=b.z+b.front||z+v+front<=b.z-b.back);
+    let best=Infinity,ox=dx,oz=dz;
+    function trySlot(u,v){
+     // Keep the formation outside the resource map.
+     if(top&&pos!==0&&pos!==10&&v+front>1.01||bottom&&v-back<-.99||side&&u*outward< -1.12)return;
+     const cost=(u-dx)**2+(v-dz)**2+.13*(u*u+v*v);
+     if(cost<best&&free(u,v)){best=cost;ox=u;oz=v}
+    }
+    const aim=top&&pos!==0&&pos!==10?Math.min(dz,1-front):dz;
+    trySlot(dx,aim);
+    if(!Number.isFinite(best)){
+     // Neighbouring groups can share the narrow sides of the track.
+     // Try the edges of occupied footprints, always including an outer slot.
+     const xs=[dx,0],zs=[aim,0];
+     for(const b of placed){
+      xs.push(b.x-x-b.half-half-.025,b.x-x+b.half+half+.025);
+      zs.push(b.z-z-b.back-front-.025,b.z-z+b.front+back+.025)
+     }
+     for(const u of xs)for(const v of zs)trySlot(u,v)
+    }
+    placed.push({x:x+ox,z:z+oz,half,back,front});
+    result.set(p.i,[ox,oz])
+   }
+  }
+ }
+ return result
+}
 api.attachAR=function(scene,marker,nordis){
  const T=AFRAME.THREE,pitch0=29.5/20,colors=['#bc8fef','#f2bf57','#77c8f2','#aebfc8','#dc7765'],states={preview:'#9ccedc',mine:'#f2c845',other:'#e64f55',afford:'#80ff65',open:'#1f9b68',hidden:'#dcecf4',nordis:'#6acbe9'};
  let printShift=14.75;let ready=false,enabled=true,pitch=pitch0,latest={tiles:[],players:[],phase:'lobby',session:''},session='',last=performance.now(),cells=new Map(),players=new Map(),templates=new Map(),loading=new Map(),terrain,staticRoot,tokensRoot,geos,texLoader=new T.TextureLoader();
@@ -92,7 +148,7 @@ api.attachAR=function(scene,marker,nordis){
   geos={plate:new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false}),
    block:new T.BoxGeometry(.52,.28,.46),cap:new T.BoxGeometry(.54,.07,.48),
    crystal:new T.OctahedronGeometry(.2),pawn:new T.CylinderGeometry(.17,.24,.14,18),
-   pin:new T.SphereGeometry(.15,12,10),tokenBase:new T.CylinderGeometry(.23,.23,.025,32)};
+   pin:new T.SphereGeometry(.15,12,10),tokenBase:new T.CylinderGeometry(.43,.43,.025,40),link:new T.BoxGeometry(.046,.005,1)};
   terrain.scale.setScalar(pitch/pitch0);sync();requestAnimationFrame(frame)}
  marker.addEventListener('loaded',init,{once:true});scene.addEventListener('loaded',init,{once:true});if(marker.hasLoaded)init();
  function normalize(src,foot,height){let out=group();out.add(src);src.updateMatrixWorld(true);let b=new T.Box3().setFromObject(src);if(b.isEmpty())return out;let size=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3()),s=Math.min(foot/Math.max(size.x,size.z,.001),height/Math.max(size.y,.001));out.scale.setScalar(s);out.position.set(-c.x*s,.04-b.min.y*s,-c.z*s);return out}
@@ -109,8 +165,20 @@ api.attachAR=function(scene,marker,nordis){
   if(cell.state===t.state)return;
   cell.state=t.state;cell.base.geometry=plate(t.state);cell.content.visible=t.state!=='hidden';
  }
- function ringVec(pos,i){let [x,y]=api.ringMM(pos),angle=i*2*Math.PI/7;return new T.Vector3((x-210-printShift)/20+.27*Math.cos(angle),.03,(y-153.5)/20+.27*Math.sin(angle))}
- function createPlayer(p){let root=group();root.userData.nordisPlayer=p.i;root.position.copy(ringVec(p.pos,p.i));tokensRoot.add(root);let base=mesh(geos.tokenBase,mat(p.color||'#7de2ed'),root);base.position.y=.02;let body=group();root.add(body);let token={root,body,base,pos:p.pos,i:p.i,faction:p.faction,name:p.name,queue:[],segment:null,mixer:null,idle:null,walk:null,moving:false,template:null,alive:true};players.set(p.i,token);
+ function ringVec(pos,offset=[0,0]){
+  const [x,y]=api.ringMM(pos);
+  return new T.Vector3((x-210-printShift)/20+offset[0],.03,(y-153.5)/20+offset[1])
+ }
+ function showLink(t){
+  const u=t.anchor.x-t.root.position.x,v=t.anchor.z-t.root.position.z;
+  const length=Math.hypot(u,v);
+  t.link.visible=length>.44&&!t.moving;
+  if(!t.link.visible)return;
+  t.link.scale.z=length;
+  t.link.rotation.y=Math.atan2(u,v);
+  t.link.position.set(u/2,.003,v/2)
+ }
+ function createPlayer(p,target){let root=group();root.userData.nordisPlayer=p.i;root.position.copy(target);tokensRoot.add(root);let base=mesh(geos.tokenBase,mat(p.color||'#7de2ed'),root);base.position.y=.02;let body=group();root.add(body);let link=mesh(geos.link,base.material,root);link.raycast=()=>{};link.visible=false;let token={root,body,base,link,target,pos:p.pos,i:p.i,faction:p.faction,name:p.name,queue:[],segment:null,mixer:null,idle:null,walk:null,moving:false,template:null,alive:true};players.set(p.i,token);
  let portrait=portraits[p.faction],pawn=mesh(geos.pawn,mat(p.color||'#7de2ed'),body);pawn.position.y=.10;let head=mesh(geos.pin,mat(p.color||'#7de2ed'),body);head.position.y=.30;
  if(api.available&&portrait){texLoader.load(api.url(portrait),tex=>{if(!token.alive||token.mixer){tex.dispose();return}if('colorSpace'in tex&&T.SRGBColorSpace)tex.colorSpace=T.SRGBColorSpace;let sprite=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sprite.scale.set(.66,.66,1);sprite.position.y=.46;token.sprite=sprite;body.clear();body.add(sprite)},undefined,()=>{})}
  const character=characters[p.faction];
@@ -119,7 +187,7 @@ api.attachAR=function(scene,marker,nordis){
   const clips=model.animations||[],idle=clips.find(c=>/^idle/i.test(c.name)),walk=clips.find(c=>/^walk/i.test(c.name));
   if(!idle||!walk){el.remove();throw Error(character+' — нет Idle или Walk')}
   api.finishSurface(model,scene.renderer,'character');
-  const wrapper=normalize(model,.64,1.02),mixer=new T.AnimationMixer(model);
+  const wrapper=normalize(model,.64*figureSize,1.02*figureSize),mixer=new T.AnimationMixer(model);
   token.idle=mixer.clipAction(idle);token.walk=mixer.clipAction(walk);
   token.template=el;token.mixer=mixer;
   if(character==='wei.glb')token.walk.setEffectiveTimeScale(1.45);
@@ -154,13 +222,63 @@ api.attachAR=function(scene,marker,nordis){
   });
   t.base.material.dispose();tokensRoot.remove(t.root)
  }
- function updatePlayer(p){let t=players.get(p.i);if(t&&(t.faction!==p.faction||t.name!==p.name)){removePlayer(t);players.delete(p.i);t=null}if(!t)t=createPlayer(p);let delta=(p.pos-t.pos+40)%40;if(delta){if(delta<=6&&latest.phase==='play'){for(let j=1;j<=delta;j++)t.queue.push(ringVec((t.pos+j)%40,t.i))}else{t.queue=[];t.segment=null;t.root.position.copy(ringVec(p.pos,t.i));setMoving(t,false)}t.pos=p.pos}t.base.material.color.set(p.color||'#7de2ed')}
+ function updatePlayer(p,offset){
+  let t=players.get(p.i);
+  if(t&&(t.faction!==p.faction||t.name!==p.name)){removePlayer(t);players.delete(p.i);t=null}
+  const target=ringVec(p.pos,offset);
+  if(!t)t=createPlayer(p,target);
+  t.anchor=ringVec(p.pos);
+  const delta=(p.pos-t.pos+40)%40;
+  if(delta&&delta<=6&&latest.phase==='play'){
+   for(let j=1;j<=delta;j++)t.queue.push(j===delta?target:ringVec((t.pos+j)%40));
+   t.shift=null;t.link.visible=false
+  }else if(delta){
+   t.queue=[];t.segment=null;t.shift=null;t.root.position.copy(target);setMoving(t,false)
+  }else if(!t.target?.equals(target)){
+   // A group has changed while this player was walking or standing still.
+   if(t.queue.length)t.queue[t.queue.length-1]=target;
+   else if(t.segment)t.segment.end=target;
+   else if(!t.root.position.equals(target))t.shift={from:t.root.position.clone(),time:0}
+  }
+  t.pos=p.pos;t.target=target;t.base.material.color.set(p.color||'#7de2ed');
+  if(!t.segment&&!t.queue.length)showLink(t)
+ }
  function sync(){if(!ready)return;terrain.visible=enabled&&latest.tiles.length>0;
  if(session!==latest.session){session=latest.session;for(let t of players.values())removePlayer(t);players.clear()}
  if(!latest.tiles.length){for(let t of players.values())removePlayer(t);players.clear();return}
  for(let t of latest.tiles){let cell=cells.get(t.id)||makeCell(t);styleCell(cell,t)}
- let keep=new Set(latest.players.map(p=>p.i));for(let [i,t] of players)if(!keep.has(i)){removePlayer(t);players.delete(i)}for(let p of latest.players)updatePlayer(p)}
- function frame(now){let dt=Math.min(.1,(now-last)/1000);last=now;if(ready){for(let t of players.values()){if(!t.segment&&t.queue.length){let end=t.queue.shift(),start=t.root.position.clone();t.segment={start,end,at:0};if(t.mixer)faceSegment(t);setMoving(t,true)}if(t.segment){t.segment.at=Math.min(1,t.segment.at+dt/.36);let s=t.segment.at;t.root.position.lerpVectors(t.segment.start,t.segment.end,s);if(s>=1){t.segment=null;if(!t.queue.length)setMoving(t,false)}}if(t.mixer&&terrain.visible)t.mixer.update(dt)}}requestAnimationFrame(frame)}
+ let keep=new Set(latest.players.map(p=>p.i));for(let [i,t] of players)if(!keep.has(i)){removePlayer(t);players.delete(i)}const slots=playerSlots(latest.players);for(const p of latest.players)updatePlayer(p,slots.get(p.i))}
+ function frame(now){
+  const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;
+  if(ready)for(const t of players.values()){
+   if(!t.segment&&t.queue.length){
+    const end=t.queue.shift(),start=t.root.position.clone();
+    t.segment={start,end,at:0};t.link.visible=false;
+    if(t.mixer)faceSegment(t);
+    setMoving(t,true)
+   }
+   if(t.segment){
+    const seg=t.segment;
+    seg.at=Math.min(1,seg.at+dt/.36);
+    t.root.position.lerpVectors(seg.start,seg.end,seg.at);
+    if(seg.at>=1){
+     t.segment=null;
+     if(!t.queue.length){setMoving(t,false);showLink(t)}
+    }
+   }else if(t.shift){
+    const v=t.shift.time=Math.min(1,t.shift.time+dt/.23);
+    t.root.position.lerpVectors(t.shift.from,t.target,v*v*(3-2*v));
+    showLink(t);
+    if(v>=1)t.shift=null
+   }
+   if(!t.moving&&t.body.rotation.y){
+    const a=t.body.rotation.y;
+    t.body.rotation.y=Math.sign(a)*Math.max(0,Math.abs(a)-dt*14)
+   }
+   if(t.mixer&&terrain.visible)t.mixer.update(dt)
+  }
+  requestAnimationFrame(frame)
+ }
  function visible(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;return true}
  function pick(ray){if(!ready||!terrain.visible||latest.phase==='lobby')return null;let hits=ray.intersectObjects([tokensRoot,staticRoot],true);for(let hit of hits){if(!visible(hit.object))continue;for(let o=hit.object;o&&o!==terrain;o=o.parent){if(o.userData.nordisPlayer!==undefined)return {player:o.userData.nordisPlayer,distance:hit.distance};if(o.userData.nordisTile!==undefined)return {tile:o.userData.nordisTile,distance:hit.distance}}}return null}
  function align(values){
@@ -171,7 +289,8 @@ api.attachAR=function(scene,marker,nordis){
  }
  function setLayout(legacy){
   printShift=legacy?0:14.75;
-  for(const t of players.values()){t.queue=[];t.segment=null;t.root.position.copy(ringVec(t.pos,t.i));setMoving(t,false)}
+  const slots=playerSlots(latest.players);
+  for(const t of players.values()){t.queue=[];t.segment=null;t.shift=null;t.anchor=ringVec(t.pos);t.target=ringVec(t.pos,slots.get(t.i));t.root.position.copy(t.target);t.body.rotation.y=0;setMoving(t,false);showLink(t)}
  }
  return {align,setLayout,getPitch:()=>pitch,update:s=>{latest=s||{tiles:[],players:[],phase:'lobby',session:''};sync()},toggle:()=>{enabled=!enabled;sync();return enabled},setPitch:v=>{pitch=Math.max(.5,Math.min(2.5,Number(v)||pitch0));if(ready)terrain.scale.setScalar(pitch/pitch0)},pick}
 };
