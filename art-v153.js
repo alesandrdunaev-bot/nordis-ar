@@ -13,7 +13,7 @@ function openDB(){return new Promise((resolve,reject)=>{if(!window.indexedDB){re
 async function readPack(){let db=await openDB();try{return await new Promise((resolve,reject)=>{let q=db.transaction('packs','readonly').objectStore('packs').get('v15');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}finally{db.close()}}
 async function writePack(pack){let db=await openDB();try{await new Promise((resolve,reject)=>{let t=db.transaction('packs','readwrite');t.objectStore('packs').put(pack,'v15');t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error||Error('Не удалось сохранить графику'))})}finally{db.close()}}
 function usePack(pack){for(let [n,b] of Object.entries(pack)){if(expected.includes(n)&&b instanceof Blob){if(urls.has(n))URL.revokeObjectURL(urls.get(n));urls.set(n,URL.createObjectURL(b))}}api.available=expected.every(n=>urls.has(n));if(api.available)api.source='local'}
-api.url=n=>urls.get(n)||new URL(n,base).href;
+api.url=n=>urls.get(n)||new URL(n+(n==='naya.glb'?'?v=1513':''),base).href;
 function verifyBoard(b){if(b?.width!==420||b?.height!==297||b?.marker?.black_mm!==20||b?.marker?.x!==210||b?.marker?.y!==153.5||b?.pitch!==29.5||b?.hexes?.length!==63||b?.ring?.length!==40)throw Error('Это комплект для другого игрового поля');return b}
 api.ready=(async()=>{try{let pack=await Promise.race([readPack(),new Promise(r=>setTimeout(r,1200))]);if(pack&&expected.every(n=>pack[n] instanceof Blob)){verifyBoard(JSON.parse(await pack['board.json'].text()));usePack(pack);return true}}catch(e){}return true})();
 api.importZip=async file=>{if(!file||file.size>40*1024*1024)throw Error('Выберите оригинальный архив Nordis_art_v15.zip (до 40 МБ)');let a=new Uint8Array(await file.arrayBuffer()),d=new DataView(a.buffer),decoder=new TextDecoder(),pack={},p=0;while(p+30<=a.length&&d.getUint32(p,true)===0x04034b50){let flags=d.getUint16(p+6,true),method=d.getUint16(p+8,true),size=d.getUint32(p+18,true),len=d.getUint16(p+26,true),extra=d.getUint16(p+28,true),start=p+30+len+extra,end=start+size;if((flags&9)||method!==0||end>a.length)throw Error('Нужен оригинальный ZIP без перепаковки');let path=decoder.decode(a.subarray(p+30,p+30+len)),name=path.startsWith('art-v15/')?path.slice(8):path;if(expected.includes(name)){if(pack[name])throw Error('Повтор файла '+name);if(!size)throw Error('Пустой файл '+name);if(name.endsWith('.glb')&&(size<12||d.getUint32(start,true)!==0x46546c67))throw Error('Повреждённая 3D-модель '+name);pack[name]=new Blob([a.subarray(start,end)],{type:mime(name)})}p=end}let missing=expected.filter(n=>!pack[n]);if(missing.length)throw Error('В архиве отсутствуют: '+missing.slice(0,4).join(', '));verifyBoard(JSON.parse(await pack['board.json'].text()));await writePack(pack);usePack(pack);return true};
@@ -178,6 +178,62 @@ api.attachAR=function(scene,marker,nordis){
   t.link.rotation.y=Math.atan2(u,v);
   t.link.position.set(u/2,.003,v/2)
  }
+ // Isolate the portrait pose from the player's walk. Only the source geometry and textures are shared.
+ api.showPortrait=function(i,faction,host){
+  let frame=0,stopped=false,renderer=null,pose=null,copy=null,scene3=null,cam=null,last=0;
+  const started=performance.now();
+  function stop(){
+   if(stopped)return;
+   stopped=true;cancelAnimationFrame(frame);
+   host.classList.remove('hasMotion');
+   pose?.stopAllAction();
+   copy?.traverse(o=>{if(o.isSkinnedMesh&&o.userData.profileRig)o.skeleton?.dispose?.()});
+   if(renderer){renderer.domElement.remove();renderer.dispose();renderer.forceContextLoss?.()}
+  }
+  function prepare(model,idle){
+   const links=new Map();
+   copy=model.clone(true);
+   function link(a,b){links.set(a,b);a.children.forEach((v,j)=>link(v,b.children[j]))}
+   link(model,copy);
+   for(const [a,b] of links)if(a.isSkinnedMesh){
+    const bones=a.skeleton.bones.map(bone=>links.get(bone));
+    if(bones.some(v=>!v))throw Error('Missing bone');
+    b.skeleton=new T.Skeleton(bones,a.skeleton.boneInverses.map(m=>m.clone()));
+    b.userData.profileRig=true;b.bind(b.skeleton,a.bindMatrix);b.frustumCulled=false;
+   }
+   scene3=new T.Scene();scene3.add(copy);
+   pose=new T.AnimationMixer(copy);pose.clipAction(idle).play();pose.update(.01);
+   copy.updateMatrixWorld(true);
+   const box=new T.Box3().setFromObject(copy),size=box.getSize(new T.Vector3()),mid=box.getCenter(new T.Vector3()),h=size.y;
+   if(!Number.isFinite(h)||h<=0)throw Error('Invalid bounds');
+   const span=h*.355,half=span/2,cy=box.max.y-h*.122;
+   cam=new T.OrthographicCamera(-half*1.54,half*1.54,half,-half,.01*h,5*h);
+   cam.position.set(mid.x,cy,mid.z+h*2);cam.lookAt(mid.x,cy,mid.z);
+   scene3.add(new T.HemisphereLight(0xfffaff,0xacc7dd,1.65));
+   const key=new T.DirectionalLight(0xfff2e7,2.1);key.position.set(-2,3,4);scene3.add(key);
+   const rim=new T.DirectionalLight(0xbdeaff,2);rim.position.set(1,2,-2);scene3.add(rim);
+   renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
+   renderer.setSize(592,384,false);host.append(renderer.domElement);
+   renderer.domElement.addEventListener('webglcontextlost',stop,{once:true});
+  }
+  function tick(now){
+   if(stopped)return;
+   const t=players.get(i);
+   if(!host.isConnected||!t?.alive||t.faction!==faction){stop();return}
+   try{
+    if(!renderer){
+     if(t.portraitSource&&t.idle)prepare(t.portraitSource,t.idle.getClip());
+     else if(now-started>15000){stop();return}
+    }
+    if(renderer&&!document.hidden&&now-last>=50){
+     pose.update(last?Math.min(.1,(now-last)/1000):0);last=now;
+     renderer.render(scene3,cam);host.classList.add('hasMotion');
+    }
+    frame=requestAnimationFrame(tick)
+   }catch(e){stop();console.warn('Портрет недоступен',e.message)}
+  }
+  frame=requestAnimationFrame(tick);return stop
+ };
  function createPlayer(p,target){let root=group();root.userData.nordisPlayer=p.i;root.position.copy(target);tokensRoot.add(root);let base=mesh(geos.tokenBase,mat(p.color||'#7de2ed'),root);base.position.y=.02;let body=group();root.add(body);let link=mesh(geos.link,base.material,root);link.raycast=()=>{};link.visible=false;let token={root,body,base,link,target,pos:p.pos,i:p.i,faction:p.faction,name:p.name,queue:[],segment:null,mixer:null,idle:null,walk:null,moving:false,template:null,alive:true};players.set(p.i,token);
  let portrait=portraits[p.faction],pawn=mesh(geos.pawn,mat(p.color||'#7de2ed'),body);pawn.position.y=.10;let head=mesh(geos.pin,mat(p.color||'#7de2ed'),body);head.position.y=.30;
  if(api.available&&portrait){texLoader.load(api.url(portrait),tex=>{if(!token.alive||token.mixer){tex.dispose();return}if('colorSpace'in tex&&T.SRGBColorSpace)tex.colorSpace=T.SRGBColorSpace;let sprite=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sprite.scale.set(.66,.66,1);sprite.position.y=.46;token.sprite=sprite;body.clear();body.add(sprite)},undefined,()=>{})}
@@ -189,9 +245,9 @@ api.attachAR=function(scene,marker,nordis){
   api.finishSurface(model,scene.renderer,'character');
   const wrapper=normalize(model,.64*figureSize,1.02*figureSize),mixer=new T.AnimationMixer(model);
   token.idle=mixer.clipAction(idle);token.walk=mixer.clipAction(walk);
-  token.template=el;token.mixer=mixer;
+  token.template=el;token.mixer=mixer;token.portraitSource=model;
   if(character==='wei.glb')token.walk.setEffectiveTimeScale(1.45);
-  else if(character!=='jessica.glb')token.walk.setEffectiveTimeScale(walk.duration/.72);
+  else if(character!=='jessica.glb'&&character!=='naya.glb')token.walk.setEffectiveTimeScale(walk.duration/.72);
   disposePortrait(token);body.clear();body.add(wrapper);
   if(token.segment)faceSegment(token);
   setMoving(token,token.moving,true);
