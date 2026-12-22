@@ -13,7 +13,7 @@ function openDB(){return new Promise((resolve,reject)=>{if(!window.indexedDB){re
 async function readPack(){let db=await openDB();try{return await new Promise((resolve,reject)=>{let q=db.transaction('packs','readonly').objectStore('packs').get('v15');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}finally{db.close()}}
 async function writePack(pack){let db=await openDB();try{await new Promise((resolve,reject)=>{let t=db.transaction('packs','readwrite');t.objectStore('packs').put(pack,'v15');t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error||Error('Не удалось сохранить графику'))})}finally{db.close()}}
 function usePack(pack){for(let [n,b] of Object.entries(pack)){if(expected.includes(n)&&b instanceof Blob){if(urls.has(n))URL.revokeObjectURL(urls.get(n));urls.set(n,URL.createObjectURL(b))}}api.available=expected.every(n=>urls.has(n));if(api.available)api.source='local'}
-api.url=n=>urls.get(n)||new URL(n+(n==='naya.glb'?'?v=1513':''),base).href;
+api.url=n=>urls.get(n)||new URL(n+(n==='gleb.glb'?'?v=1514':n==='naya.glb'?'?v=1513':''),base).href;
 function verifyBoard(b){if(b?.width!==420||b?.height!==297||b?.marker?.black_mm!==20||b?.marker?.x!==210||b?.marker?.y!==153.5||b?.pitch!==29.5||b?.hexes?.length!==63||b?.ring?.length!==40)throw Error('Это комплект для другого игрового поля');return b}
 api.ready=(async()=>{try{let pack=await Promise.race([readPack(),new Promise(r=>setTimeout(r,1200))]);if(pack&&expected.every(n=>pack[n] instanceof Blob)){verifyBoard(JSON.parse(await pack['board.json'].text()));usePack(pack);return true}}catch(e){}return true})();
 api.importZip=async file=>{if(!file||file.size>40*1024*1024)throw Error('Выберите оригинальный архив Nordis_art_v15.zip (до 40 МБ)');let a=new Uint8Array(await file.arrayBuffer()),d=new DataView(a.buffer),decoder=new TextDecoder(),pack={},p=0;while(p+30<=a.length&&d.getUint32(p,true)===0x04034b50){let flags=d.getUint16(p+6,true),method=d.getUint16(p+8,true),size=d.getUint32(p+18,true),len=d.getUint16(p+26,true),extra=d.getUint16(p+28,true),start=p+30+len+extra,end=start+size;if((flags&9)||method!==0||end>a.length)throw Error('Нужен оригинальный ZIP без перепаковки');let path=decoder.decode(a.subarray(p+30,p+30+len)),name=path.startsWith('art-v15/')?path.slice(8):path;if(expected.includes(name)){if(pack[name])throw Error('Повтор файла '+name);if(!size)throw Error('Пустой файл '+name);if(name.endsWith('.glb')&&(size<12||d.getUint32(start,true)!==0x46546c67))throw Error('Повреждённая 3D-модель '+name);pack[name]=new Blob([a.subarray(start,end)],{type:mime(name)})}p=end}let missing=expected.filter(n=>!pack[n]);if(missing.length)throw Error('В архиве отсутствуют: '+missing.slice(0,4).join(', '));verifyBoard(JSON.parse(await pack['board.json'].text()));await writePack(pack);usePack(pack);return true};
@@ -247,7 +247,7 @@ api.attachAR=function(scene,marker,nordis){
   token.idle=mixer.clipAction(idle);token.walk=mixer.clipAction(walk);
   token.template=el;token.mixer=mixer;token.portraitSource=model;
   if(character==='wei.glb')token.walk.setEffectiveTimeScale(1.45);
-  else if(character!=='jessica.glb'&&character!=='naya.glb')token.walk.setEffectiveTimeScale(walk.duration/.72);
+  else if(character!=='jessica.glb'&&character!=='naya.glb'&&character!=='gleb.glb')token.walk.setEffectiveTimeScale(walk.duration/.72);
   disposePortrait(token);body.clear();body.add(wrapper);
   if(token.segment)faceSegment(token);
   setMoving(token,token.moving,true);
